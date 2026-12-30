@@ -26,7 +26,7 @@ pub fn start() {
         TASKBAR_CREATED.set(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()));
         show_icon(NIM_ADD);
         if RegisterHotKey(hub(), 1, MOD_ALT | MOD_WIN | MOD_NOREPEAT, 'U' as u32) == 0 {
-            notify(t("Win + Alt + U is taken by another program. Click the plug in the tray instead."));
+            notify(t("Win + Alt + U is taken by another program. Click the port icon in the tray instead."));
         }
     }
     ejects::watch();

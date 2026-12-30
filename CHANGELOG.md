@@ -4,6 +4,7 @@
 
 The first published version, and the first one called PortHolder. Until now it was called What's using it?
 
+- New icon: a network port with gold contacts, in place of the plug. You drag it onto a window as before.
 - Fixed: with the details of a program folded out, the mouse wheel did nothing while the mouse was on their text.
 - Fixed: the app could crash when a button was pressed.
 - Fixed: a program that had just ended could still count as running for a moment.

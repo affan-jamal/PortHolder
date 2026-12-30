@@ -148,6 +148,18 @@ pub fn read_theme() -> bool {
     IS_DARK.swap(dark, Relaxed) != dark
 }
 
+/// Inside the port of the app's mark.
+pub const PORT: u32 = 0x10255E;
+
+/// The rim of the app's mark: the text colour, or blue where that is too dark to stand out from the inside.
+pub fn port_rim() -> u32 {
+    if theme().dark == 1 {
+        theme().text
+    } else {
+        wire(Wire::Ports)
+    }
+}
+
 pub fn wire(wire: Wire) -> u32 {
     theme().wires[wire as usize]
 }
@@ -306,14 +318,17 @@ impl Canvas {
         }
     }
 
-    /// The plug: prongs up, its middle at x and y, about 26 by 32 at scale 1.
-    pub fn plug(&self, colour: u32, x: f32, y: f32, scale: f32) {
-        let part = |left: f32, top: f32, w: f32, h: f32, r: f32| self.fill(colour, [x + left * scale, y + top * scale, w * scale, h * scale], r * scale);
-        part(-8.0, -16.0, 4.0, 12.0, 1.0);
-        part(4.0, -16.0, 4.0, 12.0, 1.0);
-        part(-12.0, -7.0, 24.0, 15.0, 7.5);
-        part(-12.0, -7.0, 24.0, 6.0, 1.0);
-        part(-2.0, 6.0, 4.0, 10.0, 1.0);
+    /// The app's mark: a network port from the front, its narrow side down, its middle at x and y, 20 by 18 at scale 1.
+    /// With a cable at the narrow side it is a plug. The same shape as in store/icons.py.
+    pub fn port(&self, frame: u32, inside: u32, x: f32, y: f32, scale: f32) {
+        let part = |colour: u32, left: f32, top: f32, w: f32, h: f32, r: f32| self.fill(solid(colour), [x + left * scale, y + top * scale, w * scale, h * scale], r * scale);
+        part(frame, -10.0, -9.0, 20.0, 13.5, 2.0);
+        part(frame, -5.5, 2.0, 11.0, 7.0, 1.6);
+        part(inside, -8.0, -7.0, 16.0, 9.5, 0.6);
+        part(inside, -3.6, 2.0, 7.2, 5.0, 0.6);
+        for left in [-7.1, -3.1, 0.9, 4.9] {
+            part(0xFFC933, left, -7.0, 2.2, 6.0, 0.4);
+        }
     }
 
     /// Words on a see-through window, on one line, cut off with dots.

@@ -1,4 +1,4 @@
-//! See-through windows on top of others: the cable of the plug while it is dragged, and what fades away.
+//! See-through windows on top of others: the port icon on its cable while it is dragged, and what fades away.
 use crate::lang::t;
 use crate::main_window::{create, register};
 use crate::paint::*;
@@ -52,11 +52,10 @@ impl Overlay {
                 canvas.frame(ink, s(4.0), place, s(9.0));
             }
             let (x0, y0, x1, y1) = (x0 - left, y0 - top, x1 - left, y1 - top);
-            let cable = [(x0, y0), (x0 + (x1 - x0) * 0.25, y0 + hang), (x1 - (x1 - x0) * 0.1, y1 + hang), (x1, y1 + s(26.0))];
+            let cable = [(x0, y0), (x0 + (x1 - x0) * 0.25, y0 + hang), (x1 - (x1 - x0) * 0.1, y1 + hang), (x1, y1 + s(24.0))];
             canvas.curve(rim, s(9.0), cable);
             canvas.curve(ink, s(5.0), cable);
-            canvas.plug(rim, x1, y1 + s(12.0), scale * 1.12);
-            canvas.plug(ink, x1, y1 + s(12.0), scale * 0.9);
+            canvas.port(0xFFFFFF, PORT, x1, y1 + s(12.0), s(1.5));
             let chip = [chip_left - left, y1 - s(2.0), chip_width, s(30.0)];
             canvas.fill(ink, chip, s(5.0));
             canvas.frame(rim, s(1.5), chip, s(5.0));

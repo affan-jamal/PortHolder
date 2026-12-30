@@ -1,4 +1,4 @@
-//! The Mac edition: a plug in the menu bar, and a menu that says what is in use.
+//! The Mac edition: a small port in the menu bar, and a menu that says what is in use.
 //!
 //! `--print [path]` writes the same to the terminal, `--open` opens the menu at once. The checks on GitHub use both.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
