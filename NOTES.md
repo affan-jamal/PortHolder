@@ -2,6 +2,11 @@
 
 What changed in each update, why, and what is still open. Newest first. [CHANGELOG.md](CHANGELOG.md) is the short version for users.
 
+## 0.6.2, 30 December 2026: the wheel over the details
+
+- **The wheel now scrolls over folded-out details.** Each value there is a text box, so it can be selected and copied. A text box of several lines keeps the wheel for itself, even when it has nothing to scroll. `words_proc` hands it to the list. A test sends the wheel to such a box: on 0.6.1 the list stays where it is, now it moves as it does elsewhere.
+- **UI audit:** nothing changed in the look. Selecting and copying in the details goes through the same text box as before.
+
 ## Before the first push, 30 December 2026
 
 - **Fixed: a fake DLL next to the app was loaded.** Windows looks in a program's own folder first for eight of the libraries we use, such as `version.dll` and `dwmapi.dll`. Someone who runs the app from Downloads could run a stranger's DLL with it, even as administrator. `build.rs` now sets `/DEPENDENTLOADFLAG:0x800`: only System32. Tried with a copy of two DLLs next to the old and the new build: the old one loads them, the new one doesn't.

@@ -1,6 +1,6 @@
 [package]
 name = "whats-using-it"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 license = "MIT"
 description = "Shows which program is using a file, folder, USB drive, camera, microphone or port, and lets you close it."

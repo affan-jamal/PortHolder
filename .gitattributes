@@ -1,2 +1,2 @@
-* text=auto
-*.sh text eol=lf
+# The same line ends everywhere.
+* text=auto eol=lf

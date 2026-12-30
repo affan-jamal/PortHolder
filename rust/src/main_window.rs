@@ -1034,6 +1034,7 @@ impl MainWindow {
             SendMessageW(window, WM_SETFONT, self.fonts.borrow().get(Font::Small) as WPARAM, 0);
             SendMessageW(window, EM_SETMARGINS, (EC_LEFTMARGIN | EC_RIGHTMARGIN) as WPARAM, 0);
             name_for_screen_readers(window, &is.label);
+            SetWindowLongPtrW(window, GWLP_WNDPROC, words_proc as *const () as isize);
             return window;
         }
         if is.look == Look::Field {
@@ -3406,6 +3407,14 @@ unsafe extern "system" fn button_proc(window: HWND, message: u32, w: WPARAM, l: 
     }
     // A second quick press is a press like any other.
     before(OLD_BUTTON.get(), window, if message == WM_LBUTTONDBLCLK { WM_LBUTTONDOWN } else { message }, w, l)
+}
+
+/// The words in the details. A text box of several lines keeps the wheel for itself, so the list wouldn't scroll under it.
+unsafe extern "system" fn words_proc(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    if message == WM_MOUSEWHEEL {
+        return SendMessageW(GetParent(window), message, w, l);
+    }
+    before(OLD_QUESTION.get(), window, message, w, l) // the question is a text box too, so what was there before is the same
 }
 
 /// The hint in the empty question box.
