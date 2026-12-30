@@ -42,7 +42,7 @@ The files aren't signed yet, so Windows warns you the first time: choose **More 
 
 - **Ask about something**: drop a file or folder on the window, or type a path, a port number or a program's name.
 - **See everything at once**: the tabs at the top light up for what is in use. Press one to see only that.
-- **Drag the plug** onto any window to see what that program is using.
+- **Drag the port icon** onto any window to see what that program is using.
 - **Fold out the details**: each port and who can reach it, the open files, where the program is and how long it has been running.
 - **Check again** looks once more. The arrows turn while it does.
 - **Close it**: a program is asked to close, so it can offer to save first. If it doesn't, you can force it. The app always asks first, and says what will be cut off or lost.
@@ -60,7 +60,7 @@ It is in English, Spanish, German, French, Brazilian Portuguese and Hindi. Nativ
 
 ## On a Mac
 
-The Mac edition is a plug in the menu bar. Its menu shows who uses the microphone, who plays sound, what is on which port, what keeps the Mac awake and what stops a drive from ejecting. **Check a File, Folder or Drive…** answers for anything else.
+The Mac edition is a small port in the menu bar. Its menu shows who uses the microphone, who plays sound, what is on which port, what keeps the Mac awake and what stops a drive from ejecting. **Check a File, Folder or Drive…** answers for anything else.
 
 It is new, in English only, and tested mostly by GitHub's own Macs, so please [say](../../issues) what doesn't work. Good to know:
 

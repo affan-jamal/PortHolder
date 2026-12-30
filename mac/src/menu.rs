@@ -1,4 +1,4 @@
-//! The plug in the menu bar and its menu.
+//! The port in the menu bar and its menu.
 use crate::look;
 use crate::reports::{is_part_of_macos, Row, Section};
 use dispatch2::DispatchQueue;
@@ -6,7 +6,7 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol, ProtocolObject};
 use objc2::{define_class, msg_send, sel, AllocAnyThread, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::*;
-use objc2_foundation::{NSSize, NSString, NSURL};
+use objc2_foundation::{NSData, NSSize, NSString, NSURL};
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
 use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
@@ -136,6 +136,15 @@ fn symbol(name: &str) -> Option<Retained<NSImage>> {
     NSImage::imageWithSystemSymbolName_accessibilityDescription(&NSString::from_str(name), None)
 }
 
+/// The app's mark for the menu bar, drawn by store/icons.py. A template: the Mac gives it the colour of the bar.
+fn port(filled: bool) -> Option<Retained<NSImage>> {
+    let file: &[u8] = if filled { include_bytes!("../bar-on.png") } else { include_bytes!("../bar.png") };
+    let image = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(file))?;
+    image.setSize(NSSize::new(18.0, 18.0));
+    image.setTemplate(true);
+    Some(image)
+}
+
 fn say(text: &str, more: &str, main: MainThreadMarker) -> Retained<NSAlert> {
     let alert = NSAlert::new(main);
     alert.setMessageText(&NSString::from_str(text));
@@ -145,7 +154,7 @@ fn say(text: &str, more: &str, main: MainThreadMarker) -> Retained<NSAlert> {
 }
 
 impl App {
-    /// The plug is red while the camera or a microphone is on, and names who it is.
+    /// The port is red while the camera or a microphone is on, and names who it is.
     fn colour(&self, sections: &[Section]) {
         let main = MainThreadMarker::from(&*self.menu);
         let live: Vec<&Row> = sections.iter().filter(|s| s.private).flat_map(|s| &s.rows).collect();
@@ -156,7 +165,7 @@ impl App {
         if self.red.replace(!live.is_empty()) != live.is_empty() {
             return;
         }
-        let image = symbol(if live.is_empty() { "powerplug" } else { "powerplug.fill" });
+        let image = port(!live.is_empty());
         if let Some(image) = &image {
             image.setAccessibilityDescription(Some(&NSString::from_str(if live.is_empty() { "PortHolder" } else { "PortHolder The camera or microphone is on" })));
         }
@@ -353,5 +362,13 @@ fn end(row: &Row, force: bool, main: MainThreadMarker) {
     }
     if !done {
         say(&format!("macOS didn't let {} be closed", row.name), "It may belong to another user of this Mac.", main).runModal();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_menu_bar_pictures_load() {
+        assert!([false, true].into_iter().all(|filled| super::port(filled).is_some_and(|image| image.isValid())));
     }
 }

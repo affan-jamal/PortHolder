@@ -83,7 +83,7 @@ fn kind(thing: &Thing) -> usize {
 /// What a button does. The first number is the row, the second the program in it.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
-    Plug,
+    Mark,
     PickFile,
     PickFolder,
     /// Opens the settings, or goes back.
@@ -149,7 +149,7 @@ enum Look {
     /// Clear glass: useful, and changes nothing by itself.
     Plain,
     Arrow(bool),
-    Plug,
+    Mark,
     Words,
     Field,
     Check(bool),
@@ -375,7 +375,7 @@ pub struct MainWindow {
     tips: HWND,
     next_row: Cell<u32>,
     request: RefCell<String>,
-    /// The program the plug was dropped on. Its name alone could mean another copy.
+    /// The program the port icon was dropped on. Its name alone could mean another copy.
     chosen: RefCell<Option<Program>>,
     notice: RefCell<Option<Notice>>,
     hot: Cell<HWND>,
@@ -673,7 +673,7 @@ impl MainWindow {
         // From top to bottom in the order people need it: the question, the lights, the answer, the details.
         let ask = rect(left, s(TITLE + 4.0), right - left, s(48.0));
         let inside = ask.top + s(8.0);
-        wanted.push(button(Act::Plug, t("Drag onto a window, or press to type a program's name"), Look::Plug, left + s(8.0), inside, s(36.0)));
+        wanted.push(button(Act::Mark, t("Drag onto a window, or press to type a program's name"), Look::Mark, left + s(8.0), inside, s(36.0)));
         let folder = wide_as(Act::PickFolder, Look::Plain, t("Folder"));
         let folder = button(Act::PickFolder, t("Folder"), Look::Plain, right - s(8.0) - folder, inside, folder);
         let file = wide_as(Act::PickFile, Look::Plain, t("File"));
@@ -880,7 +880,7 @@ impl MainWindow {
                 '\u{E890}',
                 t("See what's in use at a glance"),
                 if widget::wanted() == widget::TRAY && settings::icon_in_sight() == Some(false) {
-                    t("Windows hides the icon. Click ^ next to the clock, then drag the plug onto the taskbar.").into()
+                    t("Windows hides the icon. Click ^ next to the clock, then drag the port icon onto the taskbar.").into()
                 } else {
                     t("A small bar on the desktop, or an icon next to the clock. The icon gets a red dot while your camera, microphone, location or screen is in use.").into()
                 },
@@ -993,7 +993,7 @@ impl MainWindow {
                 let (p, up) = (is.place, if is.home == Home::List { scroll } else { 0 });
                 SetWindowPos(window, *after, p.left, p.top - up, p.right - p.left, p.bottom - p.top, SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOREDRAW); // new ones are hidden until they have a place; the whole window is drawn after this
                 *after = window;
-                if is.act == Act::Plug {
+                if is.act == Act::Mark {
                     SetWindowPos(self.question, window, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
                     *after = self.question;
                 }
@@ -1053,7 +1053,7 @@ impl MainWindow {
 
     /// Adds, changes or removes the words that show when the mouse rests on a button without any.
     unsafe fn tip(&self, what: u32, button: HWND, is: &Wanted) {
-        if !matches!(is.look, Look::Plug | Look::Corner(_) | Look::Arrow(_)) {
+        if !matches!(is.look, Look::Mark | Look::Corner(_) | Look::Arrow(_)) {
             return;
         }
         let mut text = wide(&is.name);
@@ -1809,26 +1809,21 @@ impl MainWindow {
         }
     }
 
-    /// A plug on its way into a socket.
+    /// The port, and the cables of what is using it.
     fn draw_welcome(&self, canvas: &Canvas, up: f32) {
         let s = |size: f32| size * self.scale.get();
         let mut client = RECT::default();
         unsafe { GetClientRect(self.list, &mut client) };
         let (left, edge) = (s(22.0).max((client.right as f32 - s(540.0)) / 2.0), client.right as f32 + s(12.0));
-        let (x, y) = (left + s(152.0), s(60.0) - up);
+        let y = s(60.0) - up;
         let plate = [left, y - s(48.0), s(96.0), s(96.0)];
         canvas.pane(plate, s(PANE));
-        for hole in [-1.0, 1.0] {
-            canvas.fill(solid(theme().text), [left + s(34.0), y + s(hole * 14.4 - 6.0), s(28.0), s(12.0)], s(2.0));
-        }
-        let from = x + s(36.0);
+        canvas.port(port_rim(), PORT, left + s(48.0), y, s(2.8));
+        let from = left + s(96.0);
         let reach = edge - from;
         for (kind, end) in [(Wire::Files, -34.0), (Wire::Power, 34.0), (Wire::Ports, 0.0)] {
             canvas.curve(solid(wire(kind)), s(4.0), [(from, y + s(end * 0.12)), (from + reach * 0.35, y + s(end * 0.12)), (from + reach * 0.45, y + s(end)), (edge, y + s(end))]);
         }
-        canvas.turn(x, y, -90.0);
-        canvas.plug(solid(theme().text), x, y, s(2.4));
-        canvas.turn(x, y, 90.0);
     }
 
     fn draw_cables(&self, canvas: &Canvas, row: &Row, top: f32, dirty: RECT) {
@@ -1840,9 +1835,10 @@ impl MainWindow {
         let middle = top + row.middle as f32;
         let cable = |curve: [(f32, f32); 4]| canvas.curve(solid(colour), s(3.0), curve);
         let plug = |(x, y): (f32, f32)| {
-            canvas.fill(solid(colour), [x - s(9.0), y - s(7.0), s(11.0), s(14.0)], s(3.0));
-            canvas.fill(solid(colour), [x - s(14.0), y - s(5.0), s(6.0), s(2.5)], 0.5);
-            canvas.fill(solid(colour), [x - s(14.0), y + s(2.5), s(6.0), s(2.5)], 0.5);
+            let x = x - s(6.0);
+            canvas.turn(x, y, -90.0);
+            canvas.port(colour, PORT, x, y, s(0.8));
+            canvas.turn(x, y, 90.0);
         };
         // More than a few cables share a trunk, or they would merge into one thick band.
         let shared = row.ends.len() > 3 && row.pulled.is_none_or(|p| p.0 != SUBJECT);
@@ -1919,7 +1915,7 @@ impl MainWindow {
             Look::Light(_, on, chosen, _) => (if hot && !chosen { theme.over } else { 0 }, false, if on || hot || chosen { theme.text } else { theme.quiet }),
             Look::Corner('\u{E8BB}') if hot => (0xFFC42B1C, false, 0xFFFFFF), // as every window has it
             Look::Choice(true) => (theme.lift, true, theme.text),
-            Look::Choice(false) | Look::Plug | Look::Check(_) | Look::Switch(_) => (0, false, if hot || is.look == Look::Plug { theme.text } else { theme.quiet }),
+            Look::Choice(false) | Look::Mark | Look::Check(_) | Look::Switch(_) => (0, false, if hot || is.look == Look::Mark { theme.text } else { theme.quiet }),
             _ => (if hot { glass } else { 0 }, false, if hot { theme.text } else { theme.quiet }),
         };
         let ink = mix(ink, theme.sheet, share);
@@ -1963,11 +1959,14 @@ impl MainWindow {
                             canvas.words("\u{E72E}", ICON_FONT, s(11.0), solid(ink), [(wide + side) / 2.0 - s(5.0), s(5.0), s(16.0), s(16.0)], true);
                         }
                     }
-                    Look::Plug => {
+                    Look::Mark => {
                         let (x, y) = (wide / 2.0, high / 2.0);
-                        canvas.turn(x, y + s(9.0), self.shake_angle());
-                        canvas.plug(if self.overlay.borrow().is_some() { clear(theme.ground, 64) } else { solid(ink) }, x, y, s(0.72));
-                        canvas.turn(x, y + s(9.0), -self.shake_angle());
+                        // While it is dragged, it is with the mouse.
+                        if self.overlay.borrow().is_none() {
+                            canvas.turn(x, y + s(9.0), self.shake_angle());
+                            canvas.port(port_rim(), PORT, x, y, s(1.3));
+                            canvas.turn(x, y + s(9.0), -self.shake_angle());
+                        }
                     }
                     _ => {}
                 }
@@ -2019,7 +2018,7 @@ impl MainWindow {
                     draw_text(picture.dc, &fonts, Font::Icon, tone.ink(), &glyph.to_string(), rect(s(12.0) as i32, 0, s(24.0) as i32, h), flags);
                     draw_text(picture.dc, &fonts, Font::Body, ink, &is.label, rect(s(48.0) as i32, 0, w - s(56.0) as i32, h), DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
                 }
-                Look::Switch(_) | Look::Plug | Look::Words | Look::Field => {}
+                Look::Switch(_) | Look::Mark | Look::Words | Look::Field => {}
             }
             BitBlt(draw.hDC, 0, 0, w, h, picture.dc, 0, 0, SRCCOPY);
             self.scratch.replace(Some(picture));
@@ -2079,7 +2078,7 @@ impl MainWindow {
         }
         if self.shake.get() + Duration::from_millis(600) > Instant::now() {
             busy = true;
-            self.redraw(Act::Plug);
+            self.redraw(Act::Mark);
         }
         if self.slide.get().is_some_and(|(from, to, since)| from != to.left && since.elapsed().as_secs_f32() < SLIDE + 0.03) {
             busy = true;
@@ -2105,7 +2104,7 @@ impl MainWindow {
         ASKED.store(false, SeqCst);
     }
 
-    /// The plug gives a little shake when the window opens: it wants to be picked up.
+    /// The port icon gives a little shake when the window opens: it wants to be picked up.
     fn shake_angle(&self) -> f32 {
         const ANGLES: [f32; 7] = [0.0, -14.0, 12.0, -9.0, 6.0, -3.0, 0.0];
         let at = Instant::now().saturating_duration_since(self.shake.get()).as_secs_f32() / 0.09;
@@ -2150,16 +2149,16 @@ impl MainWindow {
         }
     }
 
-    // ---- Dragging the plug ----
+    // ---- Dragging the port icon ----
 
-    fn drag_plug(&self, button: HWND, at: POINT) {
+    fn drag_mark(&self, button: HWND, at: POINT) {
         let Some(from) = self.grabbed.get() else { return };
         if self.overlay.borrow().is_none() {
             if (at.x - from.x).abs() + (at.y - from.y).abs() < self.s(5.0) {
                 return;
             }
             self.overlay.replace(Some(Overlay::new()));
-            self.redraw(Act::Plug);
+            self.redraw(Act::Mark);
         }
         unsafe {
             let (mut tip, mut place) = (at, RECT::default());
@@ -2182,14 +2181,14 @@ impl MainWindow {
     fn stop_dragging(&self) -> bool {
         self.grabbed.set(None);
         let was = self.overlay.take().is_some();
-        self.redraw(Act::Plug);
+        self.redraw(Act::Mark);
         was
     }
 
-    fn drop_plug(&self, mut tip: POINT, button: HWND) {
+    fn drop_mark(&self, mut tip: POINT, button: HWND) {
         unsafe { ClientToScreen(button, &mut tip) };
         let Some((program, _)) = crate::programs::at(tip) else {
-            self.say(t("Drop the plug on another program's window."));
+            self.say(t("Drop the port icon on another program's window."));
             return;
         };
         self.request.replace(friendly_name(&program));
@@ -2424,9 +2423,9 @@ impl MainWindow {
 
     fn act(&self, act: Act) {
         match act {
-            Act::Plug => {
+            Act::Mark => {
                 unsafe { SetFocus(self.question) };
-                self.say(t("Drag the plug onto a window, or type a program's name here."));
+                self.say(t("Drag the port icon onto a window, or type a program's name here."));
             }
             Act::PickFile | Act::PickFolder => {
                 let folder = act == Act::PickFolder;
@@ -3052,7 +3051,7 @@ impl MainWindow {
 
     /// Returns true when the button itself shouldn't see the message.
     fn button_message(&self, button: HWND, message: u32, l: LPARAM) -> bool {
-        let plug = self.window_of(Act::Plug) == Some(button);
+        let mark = self.window_of(Act::Mark) == Some(button);
         unsafe {
             match message {
                 WM_MOUSEMOVE => {
@@ -3061,8 +3060,8 @@ impl MainWindow {
                         track(button);
                     }
                     self.hover();
-                    if plug {
-                        self.drag_plug(button, low_high(l));
+                    if mark {
+                        self.drag_mark(button, low_high(l));
                     }
                 }
                 WM_MOUSELEAVE => {
@@ -3074,20 +3073,20 @@ impl MainWindow {
                 }
                 WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
                     self.keyboard.set(false);
-                    if plug {
+                    if mark {
                         self.grabbed.set(Some(low_high(l)));
                     }
                 }
-                WM_LBUTTONUP if plug => {
+                WM_LBUTTONUP if mark => {
                     if self.stop_dragging() {
                         ReleaseCapture();
-                        self.drop_plug(low_high(l), button);
+                        self.drop_mark(low_high(l), button);
                         return true;
                     }
                 }
-                WM_CAPTURECHANGED if plug => _ = self.stop_dragging(),
+                WM_CAPTURECHANGED if mark => _ = self.stop_dragging(),
                 WM_SETCURSOR => {
-                    SetCursor(LoadCursorW(null_mut(), if plug { IDC_SIZEALL } else { IDC_HAND }));
+                    SetCursor(LoadCursorW(null_mut(), if mark { IDC_SIZEALL } else { IDC_HAND }));
                     return true;
                 }
                 WM_ERASEBKGND => return true,

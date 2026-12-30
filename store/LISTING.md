@@ -14,7 +14,7 @@
 
 > Windows says a file is open in another program, but not in which one. This app tells you, and lets you close it.
 >
-> Drop a file or folder on it, type a port number, or drag the plug onto any window to see what that program is using.
+> Drop a file or folder on it, type a port number, or drag the port icon onto any window to see what that program is using.
 >
 > For when a file can't be deleted, a USB drive won't eject, the camera light is on, or sound comes from nowhere.
 >
