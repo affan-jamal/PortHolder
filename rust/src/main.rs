@@ -35,7 +35,7 @@ const HUB: &str = "PortHolder.Hub";
 
 /// Arguments: --tray starts without a window, --admin is a window on its own next to the tray copy, anything else is a question.
 fn main() {
-    // Also for what Windows' own libraries load by name later, such as when it reads an icon. The linker's flag in build.rs only covers our own list.
+    // Also for what Windows' own libraries load by name later, such as when it reads an icon. The linker's settings in build.rs cover the start.
     unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) };
     let arguments: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect(); // a file's name can hold anything
     let has = |flag: &str| arguments.iter().any(|a| a == flag);

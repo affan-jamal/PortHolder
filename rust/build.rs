@@ -29,6 +29,12 @@ fn main() {
     println!("cargo::rustc-link-arg-bins={}", file.display());
     // Windows' own libraries only from System32. Otherwise a fake one next to the program, in Downloads for example, would run as part of it.
     println!("cargo::rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+    // That doesn't cover what those libraries need themselves: wevtapi brings bcrypt along, before `main` can say where from.
+    // So all that Windows doesn't already hold in memory (its KnownDLLs) load at their first use, after `main` has said it.
+    for library in ["cfgmgr32", "dwmapi", "gdiplus", "iphlpapi", "rstrtmgr", "setupapi", "uiautomationcore", "uxtheme", "version", "wevtapi"] {
+        println!("cargo::rustc-link-arg-bins=/DELAYLOAD:{library}.dll");
+    }
+    println!("cargo::rustc-link-arg-bins=delayimp.lib");
 }
 
 fn add(out: &mut Vec<u8>, kind: u16, name: u16, data: &[u8]) {
