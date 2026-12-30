@@ -2966,7 +2966,8 @@ impl MainWindow {
                 _ => {}
             },
             WM_COMMAND if (w >> 16) as u32 == BN_CLICKED => {
-                self.press(l as HWND);
+                // Afterwards, because a press often removes its own button, and Windows still writes into that when this returns.
+                with(move |w| w.press(l as HWND));
             }
             WM_DRAWITEM => {
                 let draw = &*(l as *const DRAWITEMSTRUCT);
