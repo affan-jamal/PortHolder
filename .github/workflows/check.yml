@@ -50,6 +50,4 @@ jobs:
         if: always()
         with:
           name: ${{ matrix.os }}
-          path: |
-            dist/*.zip
-            build/try/*
+          path: build/try/* # not the app: a stranger's pull request is built here too

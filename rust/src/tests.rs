@@ -249,3 +249,53 @@ fn every_icon_is_in_the_font() {
         DeleteDC(dc);
     }
 }
+
+#[test]
+fn names_cannot_fool_the_reader() {
+    assert_eq!(tidy("Notes\r\n\r\nSafe to close"), "Notes    Safe to close");
+    assert_eq!(tidy("invoice\u{202E}fdp.exe"), "invoicefdp.exe");
+    assert_eq!(tidy(&"\u{e9}".repeat(500)).chars().count(), 121);
+    let named = |path: &str| why_not_close(&Program { pid: 9999, exe: "svchost.exe".into(), path: Some(path.into()), ..Default::default() });
+    let windows = std::env::var("SystemRoot").unwrap();
+    assert!(named(&format!("{windows}\\System32\\svchost.exe")).is_some());
+    assert!(named(r"C:\Users\Public\svchost.exe").is_none());
+}
+
+/// Between the question and the answer, a folder on the way becomes a link to another one.
+#[test]
+fn does_nothing_when_the_place_was_swapped() {
+    let root = std::env::current_exe().unwrap().parent().unwrap().join(format!("swap-{}", std::process::id()));
+    let (dir, other) = (root.join("dir"), root.join("other"));
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(&other).unwrap();
+    fs::write(dir.join("a.txt"), "mine").unwrap();
+    fs::write(other.join("a.txt"), "theirs").unwrap();
+    let thing = ask(dir.join("a.txt").to_str().unwrap()).unwrap();
+    let then = Then::Rename("b.txt".into());
+    let places = then.places(&thing);
+    assert!(places[0].is_some());
+    fs::rename(&dir, root.join("away")).unwrap();
+    assert!(Command::new("cmd").args(["/c", "mklink", "/J"]).args([&dir, &other]).creation_flags(0x08000000).output().unwrap().status.success());
+    assert!(then.run_there(&thing, &places).contains("couldn't finish"));
+    assert_eq!(fs::read_to_string(other.join("a.txt")).unwrap(), "theirs");
+    // The same place again, also when the file was saved anew meanwhile.
+    fs::remove_dir(&dir).unwrap();
+    fs::rename(root.join("away"), &dir).unwrap();
+    fs::remove_file(dir.join("a.txt")).unwrap();
+    fs::write(dir.join("a.txt"), "saved again").unwrap();
+    assert_eq!(then.run_there(&thing, &places), "a.txt is now called b.txt.");
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_forged_drop_is_ignored() {
+    use crate::main_window::first_dropped;
+    let block = |start: u32, wide: u32, text: &[u8]| [&start.to_le_bytes()[..], &[0; 12], &wide.to_le_bytes(), text].concat();
+    let path: Vec<u8> = wide(r"C:\Résumé.txt").iter().chain(&[0]).flat_map(|c| c.to_le_bytes()).collect();
+    assert_eq!(first_dropped(&block(20, 1, &path)).as_deref(), Some(r"C:\Résumé.txt"));
+    assert_eq!(first_dropped(&block(20, 0, b"C:\\a.txt\0\0")).as_deref(), Some(r"C:\a.txt"));
+    for forged in [vec![], vec![0; 4], block(0x7FFFFF00, 1, &path), block(0, 1, &path), block(20, 1, &[]), block(u32::MAX, 0, &path)] {
+        assert_eq!(first_dropped(&forged), None);
+    }
+    assert_eq!(first_dropped(&block(20, 1, &path[..8])).as_deref(), Some(r"C:\R"), "without an end it stops where the block does");
+}

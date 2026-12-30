@@ -170,7 +170,7 @@ fn drives_section() -> Section {
     let drives = mounted.filter(|d| d.file_type().is_ok_and(|t| t.is_dir())).map(|d| {
         let path = d.path().to_string_lossy().into_owned();
         let users = users(&path);
-        Row { name: d.file_name().to_string_lossy().into_owned(), badge: if users.is_empty() { "" } else { "In use" }.into(), path, users: Some(users), ..Default::default() }
+        Row { name: tidy(&d.file_name().to_string_lossy()), badge: if users.is_empty() { "" } else { "In use" }.into(), path, users: Some(users), ..Default::default() }
     });
     Section { title: "Drives".into(), rows: drives.collect(), empty: "", private: false }
 }

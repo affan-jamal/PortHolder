@@ -23,6 +23,7 @@ use windows_sys::Win32::Graphics::Dwm::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 use windows_sys::Win32::UI::Accessibility::*;
 use windows_sys::Win32::UI::Controls::*;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
@@ -448,6 +449,17 @@ pub fn show(question: &str) {
     }
 }
 
+/// Another program sent this, and this window has more rights than most. So it is only filled in, and nothing looks at it until the user presses Enter.
+fn propose(question: &str) {
+    show("");
+    let Some(window) = MainWindow::current().filter(|w| !question.is_empty() && w.dialog.borrow().is_none()) else { return };
+    if window.page.get() == Page::Settings {
+        window.act(Act::Settings);
+    }
+    set_text(window.question, question);
+    unsafe { SetFocus(window.question) };
+}
+
 /// Runs on the windows' thread, if the window is still there.
 fn with(job: impl FnOnce(&MainWindow) + Send + 'static) {
     later(move || {
@@ -546,9 +558,9 @@ impl MainWindow {
             let (width, height) = (((760.0 * scale) as i32).min(area.right - area.left), ((680.0 * scale) as i32).min(area.bottom - area.top));
             SetWindowPos(window, null_mut(), (area.left + area.right - width) / 2, (area.top + area.bottom - height) / 2, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
             colour_title_bar(window);
-            // Windows blocks dropping files on a program that runs as administrator, unless it says it wants them.
-            for message in [WM_DROPFILES, WM_COPYDATA, 0x49] {
-                ChangeWindowMessageFilterEx(window, message, MSGFLT_ALLOW, null_mut());
+            // The tray copy brings an administrator's window back to the front this way.
+            if alone() {
+                ChangeWindowMessageFilterEx(window, WM_COPYDATA, MSGFLT_ALLOW, null_mut());
             }
             const NO_PREFIX: u32 = 0x80; // show & as it is
             const DRAWN_BY_US: u32 = 0xD;
@@ -1532,7 +1544,8 @@ impl MainWindow {
             if thing.can_watch() && live {
                 let label = if thing.drive().is_some() { t("Eject when it's free") } else { t("Tell me when it's free") };
                 actions.push(button(Act::Wait(row.id), label.into(), label, Look::Tint(Tone::Go), 0, 0));
-                if thing.drive().is_none() {
+                // Not for a whole drive.
+                if thing.drive().is_none() && !matches!(&thing.query, Query::Folder(path) if file_name(path).ends_with(':')) {
                     let label = t("Delete, move or rename it\u{2026}");
                     actions.push(button(Act::Later(row.id), label.into(), label, Look::Plain, 0, 0));
                 }
@@ -2501,7 +2514,13 @@ impl MainWindow {
                 }
                 self.hide_notice();
             }
-            Act::Details(row, holder) => self.smoothly(self.corner.get().y, || self.change(row, |r| r.open[holder] = !r.open[holder])),
+            Act::Details(row, holder) => self.smoothly(self.corner.get().y, || {
+                self.change(row, |r| {
+                    if let Some(open) = r.open.get_mut(holder) {
+                        *open = !*open;
+                    }
+                })
+            }),
             Act::Close(row, holder) => {
                 if let Some(h) = self.holder(row, holder) {
                     let Some(thing) = self.thing(row) else { return };
@@ -2577,15 +2596,16 @@ impl MainWindow {
             }
             Act::AskName(row) => {
                 if let Some(thing) = self.thing(row) {
+                    let name = thing.file_name();
                     let buttons = vec![(Act::Rename(row), t("Rename it when it's free")), (Act::Keep(row, SUBJECT), t("Leave it as it is"))];
-                    self.prompt(row, SUBJECT, Prompt { title: f("New name for {0}", &[&thing.title]), buttons, first: Some(Look::Strong), field: Some(thing.title.clone()), ..Default::default() });
+                    self.prompt(row, SUBJECT, Prompt { title: f("New name for {0}", &[&thing.title]), buttons, first: Some(Look::Strong), field: Some(name.into()), ..Default::default() });
                     if let Some(field) = self.window_of(Act::NewName(row)) {
                         // The part before ".txt" is what people change.
                         let folder = matches!(thing.query, Query::Folder(_));
-                        let end = thing.title.rfind('.').filter(|&dot| dot > 0 && !folder).unwrap_or(thing.title.len());
+                        let end = name.rfind('.').filter(|&dot| dot > 0 && !folder).unwrap_or(name.len());
                         unsafe {
                             SetFocus(field);
-                            SendMessageW(field, EM_SETSEL, 0, thing.title[..end].encode_utf16().count() as LPARAM);
+                            SendMessageW(field, EM_SETSEL, 0, name[..end].encode_utf16().count() as LPARAM);
                         }
                     }
                 }
@@ -2593,7 +2613,7 @@ impl MainWindow {
             Act::NewName(row) | Act::Rename(row) => {
                 let (Some(field), Some(thing)) = (self.window_of(Act::NewName(row)), self.thing(row)) else { return };
                 let name = get_text(field).trim().to_string();
-                if name == thing.title || !is_valid_name(&name) {
+                if name == thing.file_name() || !is_valid_name(&name) {
                     let problem = t("Type a different name, without any of these: \\ / : * ? \" < > |");
                     if let Some(dialog) = &mut *self.dialog.borrow_mut() {
                         dialog.prompt.problem = problem;
@@ -2746,10 +2766,13 @@ impl MainWindow {
                 if !matches!(result, Ok(true)) {
                     w.say(&w.said.borrow().clone());
                 }
+                // A check may have changed the list meanwhile, and a question must be about the program it names.
+                let now = w.thing(row).and_then(|t| if holder == SUBJECT { t.subject.filter(|s| s.is(&held)).map(|_| SUBJECT) } else { t.holders.iter().position(|h| h.is(&held)) });
                 match result {
                     Ok(true) => w.closed(row, holder, held),
                     Ok(false) if force => w.tell(f("{0} is still using it. Restarting your PC will free it.", &[name])),
                     Ok(false) => {
+                        let Some(holder) = now else { return };
                         let (title, text) = (f("Force {0} to close?", &[name]), t("It is still open, and may be asking you to save. If you force it, everything you haven't saved in it is lost.").into());
                         w.prompt(
                             row,
@@ -2758,6 +2781,7 @@ impl MainWindow {
                         )
                     }
                     Err(ERROR_ACCESS_DENIED) if !checks::is_admin() => {
+                        let Some(holder) = now else { return };
                         let buttons = vec![(Act::Admin(row, holder), t("Check as administrator")), (Act::Keep(row, holder), t("Leave it open"))];
                         w.prompt(row, holder, Prompt { title: f("Only an administrator can close {0}.", &[name]), buttons, first: Some(Look::Strong), ..Default::default() })
                     }
@@ -2796,6 +2820,7 @@ impl MainWindow {
         self.say(&self.said.borrow().clone());
         self.notice(then.waiting(&thing.title), t("Stop waiting"), OnNotice::StopWaiting);
         let gone = matches!(then, Then::Delete | Then::Move(_) | Then::Rename(_));
+        let places = then.places(&thing);
         std::thread::spawn(move || {
             let message = loop {
                 sleep(Duration::from_millis(2500));
@@ -2807,7 +2832,7 @@ impl MainWindow {
                     Ok(now) if !now.holders.is_empty() => {}
                     // Checked once more, because "Stop waiting" may have been pressed during the check.
                     Ok(_) if AWAITED.load(SeqCst) != ticket => return,
-                    Ok(_) => break then.run(&thing),
+                    Ok(_) => break then.run_there(&thing, &places),
                 }
             };
             with(move |w| {
@@ -2835,7 +2860,7 @@ impl MainWindow {
     }
 
     fn restart_as_admin(&self) {
-        let mut question = self.request.borrow().trim().trim_matches('"').to_string();
+        let mut question = self.request.borrow().trim().replace('"', ""); // a quote would end the argument early
         if question.ends_with('\\') {
             question.push('\\'); // or it would swallow the closing quote
         }
@@ -2915,15 +2940,19 @@ impl MainWindow {
                 }
                 WM_DROPFILES => {
                     self.dismiss();
-                    let mut path = vec![0u16; 32768];
-                    DragQueryFileW(w as HDROP, 0, path.as_mut_ptr(), 32768);
+                    // Not with DragQueryFileW: any program can send this, and Windows reads where the sender says, also outside the block.
+                    let (block, size) = (GlobalLock(w as HGLOBAL) as *const u8, GlobalSize(w as HGLOBAL));
+                    let path = if block.is_null() { None } else { first_dropped(std::slice::from_raw_parts(block, size)) };
+                    GlobalUnlock(w as HGLOBAL);
                     DragFinish(w as HDROP);
-                    SetForegroundWindow(self.window);
-                    self.ask(&narrow(&path));
+                    if let Some(path) = path {
+                        SetForegroundWindow(self.window);
+                        self.ask(&path);
+                    }
                 }
                 WM_COPYDATA => {
                     let question = tray::received(l);
-                    later(move || show(&question));
+                    later(move || if alone() { propose(&question) } else { show(&question) });
                     return Some(1);
                 }
                 WM_MOUSEWHEEL => self.wheel(w),
@@ -3293,6 +3322,15 @@ fn track(window: HWND) {
 /// Returns whether it started.
 fn launch(path: &str, how: &str, arguments: &str) -> bool {
     unsafe { ShellExecuteW(null_mut(), wide(how).as_ptr(), wide(path).as_ptr(), wide(arguments).as_ptr(), null(), SW_SHOWNORMAL) as usize > 32 }
+}
+
+/// The first path in a block of dropped files: where the paths start, a point, two numbers of which the last says how the text is written, and the paths.
+pub fn first_dropped(block: &[u8]) -> Option<String> {
+    let number = |at: usize| Some(u32::from_le_bytes(block.get(at..at + 4)?.try_into().ok()?));
+    let (start, wide) = (number(0)? as usize, number(16)? != 0);
+    let text = block.get(start..).filter(|_| start >= 20)?;
+    let path = if wide { narrow(&text.as_chunks().0.iter().map(|&c| u16::from_le_bytes(c)).collect::<Vec<_>>()) } else { String::from_utf8_lossy(text.split(|&c| c == 0).next()?).into_owned() };
+    (!path.is_empty()).then_some(path)
 }
 
 /// Windows' own window for choosing a file or folder.

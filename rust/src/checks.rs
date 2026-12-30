@@ -16,6 +16,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::NetworkManagement::IpHelper::GetExtendedTcpTable;
 use windows_sys::Win32::Storage::FileSystem::*;
 use windows_sys::Win32::System::RestartManager::*;
+use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::UI::Shell::{CommandLineToArgvW, IsUserAnAdmin};
 
@@ -62,7 +63,7 @@ pub struct Thing {
 }
 impl Thing {
     fn new(query: Query, glyph: char, title: impl Into<String>) -> Thing {
-        Thing { query, glyph, title: title.into(), subtitle: String::new(), wire: Wire::Files, free: t("Nothing is using it").into(), needs_admin: false, subject: None, holders: vec![] }
+        Thing { query, glyph, title: tidy(&title.into()), subtitle: String::new(), wire: Wire::Files, free: t("Nothing is using it").into(), needs_admin: false, subject: None, holders: vec![] }
     }
     /// The drive letter, when it can be ejected.
     pub fn drive(&self) -> Option<char> {
@@ -70,6 +71,14 @@ impl Thing {
             Some(letter)
         } else {
             None
+        }
+    }
+    /// The real name, where the title may be a tidied one.
+    pub fn file_name(&self) -> &str {
+        if let Query::File(path) | Query::Folder(path) = &self.query {
+            file_name(path)
+        } else {
+            &self.title
         }
     }
     /// Worth waiting for until it is free.
@@ -267,11 +276,6 @@ pub fn is_personal(path: &str, program_folder: Option<&str>) -> bool {
     !system.iter().map(String::as_str).chain(program_folder).any(|f| is_inside(&path, f)) && !path.contains("\\$")
 }
 
-fn is_inside(path: &str, folder: &str) -> bool {
-    let folder = folder.trim_end_matches('\\');
-    path.get(..folder.len()).is_some_and(|start| same(start, folder)) && matches!(path.as_bytes().get(folder.len()), None | Some(b'\\'))
-}
-
 /// Drops the \\?\ that Windows puts in front of full paths.
 fn plain(path: &str) -> String {
     match path.strip_prefix("\\\\?\\") {
@@ -370,18 +374,16 @@ fn file_details(paths: &[String]) -> Vec<Fact> {
     facts
 }
 
-fn real_path(path: &str) -> Option<String> {
+/// Where a path leads to, after every link on the way.
+pub fn real_path(path: &str) -> Option<String> {
     let handle = Handle(unsafe { CreateFileW(wide(path).as_ptr(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, null(), OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null_mut()) });
     let mut room = vec![0u16; 32768];
-    if handle.ok() {
-        path_of(handle.0, &mut room)
-    } else {
-        None
-    }
+    let length = if handle.ok() { unsafe { GetFinalPathNameByHandleW(handle.0, room.as_mut_ptr(), 32768, 0) } } else { 0 };
+    path_in(&room, length)
 }
 
-fn path_of(handle: HANDLE, room: &mut [u16]) -> Option<String> {
-    let length = unsafe { GetFinalPathNameByHandleW(handle, room.as_mut_ptr(), room.len() as u32, 0) } as usize;
+fn path_in(room: &[u16], length: u32) -> Option<String> {
+    let length = length as usize;
     (length > 0 && length < room.len()).then(|| String::from_utf16_lossy(&room[..length]))
 }
 
@@ -413,9 +415,10 @@ fn open_files(wanted: impl Fn(&str) -> bool, by: impl Fn(u32) -> bool) -> Result
             let mut copy = null_mut();
             if DuplicateHandle(search.processes[&pid].0, value, GetCurrentProcess(), &mut copy, 0, 0, DUPLICATE_SAME_ACCESS) != 0 {
                 search.copy.store(copy as isize, SeqCst);
-                let path = if GetFileType(copy) == FILE_TYPE_DISK { path_of(copy, &mut search.room) } else { None };
+                let length = if GetFileType(copy) == FILE_TYPE_DISK { GetFinalPathNameByHandleW(copy, search.room.as_mut_ptr(), search.room.len() as u32, 0) } else { 0 };
                 CloseHandle(search.copy.swap(0, SeqCst) as HANDLE);
-                if let Some(path) = path.filter(|p| (search.wanted)(p)) {
+                // Only now, because this asks for memory, and the thread may be ended while `copy` is set.
+                if let Some(path) = path_in(&search.room, length).filter(|p| (search.wanted)(p)) {
                     search.found.push((pid, path));
                 }
             }
@@ -451,6 +454,10 @@ fn open_files(wanted: impl Fn(&str) -> bool, by: impl Fn(u32) -> bool) -> Result
                     continue;
                 }
                 // It waits inside Windows, holding no lock of ours, so ending it there is safe.
+                // Not when it has just woken up.
+                if (*shared).next.load(SeqCst) != now || (*shared).copy.load(SeqCst) == 0 {
+                    continue;
+                }
                 TerminateThread(thread.0, 0);
                 if WaitForSingleObject(thread.0, 1000) != WAIT_OBJECT_0 {
                     // Windows ends it when its question returns. Until then, leave it the memory the answer goes to.
@@ -458,8 +465,9 @@ fn open_files(wanted: impl Fn(&str) -> bool, by: impl Fn(u32) -> bool) -> Result
                     return Err(t("Windows didn't answer in time.").into());
                 }
                 CloseHandle((*shared).copy.swap(0, SeqCst) as HANDLE);
-                let (pid, value) = search.handles[(*shared).next.fetch_add(1, SeqCst)];
-                STUCK.lock().unwrap().insert((pid, value as usize));
+                if let Some(&(pid, value)) = search.handles.get((*shared).next.fetch_add(1, SeqCst)) {
+                    STUCK.lock().unwrap().insert((pid, value as usize));
+                }
                 break;
             }
         }
@@ -598,7 +606,10 @@ fn sleep(running: &Running) -> Answer {
     }
     thing.free = t("Nothing is keeping your PC awake").into();
     const NO_WINDOW: u32 = 0x08000000;
-    let powercfg = format!("{}\\System32\\powercfg.exe", std::env::var("SystemRoot").unwrap_or_default());
+    // Not from %SystemRoot%: any program can change that for this user, and this runs as administrator.
+    let mut system = [0u16; 260];
+    unsafe { GetSystemDirectoryW(system.as_mut_ptr(), 260) };
+    let powercfg = format!("{}\\powercfg.exe", narrow(&system));
     let output = std::process::Command::new(powercfg).arg("/requests").creation_flags(NO_WINDOW).output().map_err(|e| e.to_string())?;
     let mut seen = HashSet::new();
     for (name, reason) in parse_power_requests(&String::from_utf8_lossy(&output.stdout)) {
@@ -644,7 +655,7 @@ fn from_device_path(path: &str) -> String {
         unsafe { QueryDosDeviceW(wide(&format!("{letter}:")).as_ptr(), device.as_mut_ptr(), 1024) };
         let device = narrow(&device);
         if !device.is_empty() && is_inside(path, &device) {
-            return format!("{letter}:{}", &path[device.len()..]);
+            return format!("{letter}:{}", path.get(device.trim_end_matches('\\').len()..).unwrap_or_default());
         }
     }
     path.into()
@@ -668,10 +679,9 @@ fn numbers(listeners: &[Listener]) -> Vec<u16> {
 
 /// Ports opened by programs the user runs, one entry per program. Windows' own ports are left out; asking for one by number still finds it.
 fn ports(running: &Running) -> Vec<Thing> {
-    let windows = std::env::var("SystemRoot").unwrap_or_default();
     let mut owners: BTreeMap<u32, Vec<Listener>> = BTreeMap::new();
     for listener in listening() {
-        if running.all.get(&listener.pid).and_then(|p| p.path.as_deref()).is_some_and(|p| !is_inside(p, &windows)) {
+        if running.all.get(&listener.pid).and_then(|p| p.path.as_deref()).is_some_and(|p| !is_in_windows(p)) {
             owners.entry(running.owner(listener.pid).pid).or_default().push(listener);
         }
     }

@@ -8,7 +8,12 @@ The first published version, and the first one called PortHolder. Until now it w
 - Fixed: with the details of a program folded out, the mouse wheel did nothing while the mouse was on their text.
 - Fixed: the app could crash when a button was pressed.
 - Fixed: a program that had just ended could still count as running for a moment.
-- Safer: Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
+- Safer, after a security audit:
+  - Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
+  - Other programs can't crash the app with a forged message, and can't make its administrator window look at something by itself.
+  - Delete, move and rename do nothing when the place was swapped for another one while the app waited.
+  - "Force to close" always acts on the program it names.
+  - A program that merely calls itself svchost.exe no longer passes for a part of Windows. Names can't add lines to a question or hide their ending.
 
 ## 0.6.1
 
