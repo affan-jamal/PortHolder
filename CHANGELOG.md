@@ -1,12 +1,22 @@
 # Changes
 
+## 0.6.2
+
+The first published version.
+
+- Fixed: with the details of a program folded out, the mouse wheel did nothing while the mouse was on their text.
+- Fixed: the app could crash when a button was pressed.
+- Fixed: a program that had just ended could still count as running for a moment.
+- Safer: Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
+
 ## 0.6.1
+
+It was never published.
 
 - Fixed: pressing **Check again** when nothing had changed emptied the list.
 - Scrolling, tabs and dialogs now move at your screen's own refresh rate, such as 165 Hz.
 - New icons everywhere, one accent colour, and a new app icon. The menu next to the clock has icons too, and is dark or light like the app.
 - In the settings, every choice and switch ends at the same edge.
-- Safer: Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
 
 ## 0.6.0
 

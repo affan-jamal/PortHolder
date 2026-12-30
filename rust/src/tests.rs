@@ -127,6 +127,7 @@ fn finds_and_closes_a_real_program() {
     assert!(child.0.try_wait().unwrap().is_none(), "a reused process id is left alone");
     force_close(&target).unwrap();
     child.0.wait().unwrap();
+    assert_ne!(look(id).started, target.started, "one that has ended is not taken for running, even while something holds on to it");
     let running = Running::now();
     for thing in [as_file, as_port] {
         assert!(run(&thing.query, &running).unwrap().holders.is_empty(), "free again");

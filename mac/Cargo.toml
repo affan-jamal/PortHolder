@@ -1,6 +1,6 @@
 [package]
 name = "whats-using-it-mac"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 license = "MIT"
 description = "Shows in the Mac's menu bar what is using your camera, microphone, ports, files and drives."

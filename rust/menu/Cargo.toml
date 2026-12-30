@@ -1,6 +1,6 @@
 [package]
 name = "whats-using-it-menu"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 license = "MIT"
 description = "The \"What's using this?\" entry in Windows 11's main right-click menu. Only used by the Store package."

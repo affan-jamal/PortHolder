@@ -1,8 +1,10 @@
 # Push a tag such as v0.6.1. This builds everything and prepares a draft release, which you read and publish yourself.
+# "Run workflow" under Actions only builds, to see whether a release would work.
 name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -15,13 +17,15 @@ jobs:
         with:
           persist-credentials: false
       - name: The tag is the version in every Cargo.toml
+        if: github.ref_type == 'tag'
         shell: bash
         run: |
           for file in rust/Cargo.toml rust/menu/Cargo.toml mac/Cargo.toml; do
             grep -qx "version = \"${GITHUB_REF_NAME#v}\"" "$file" || { echo "::error::$file has another version"; exit 1; }
           done
       - run: rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
-      - run: cargo test --workspace --locked
+      # GitHub's Windows is a server, which keeps no record of who uses the camera.
+      - run: cargo test --workspace --locked -- --skip camera_store_is_readable
         working-directory: rust
       - run: store\package.ps1
         shell: powershell
@@ -58,6 +62,7 @@ jobs:
           path: dist/*.zip
 
   draft:
+    if: github.ref_type == 'tag'
     needs: [windows, mac]
     runs-on: ubuntu-latest
     timeout-minutes: 30

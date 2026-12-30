@@ -213,7 +213,7 @@ dependencies = [
 
 [[package]]
 name = "whats-using-it-mac"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "dispatch2",
  "objc2",
