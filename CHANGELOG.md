@@ -2,7 +2,7 @@
 
 ## 0.6.2
 
-The first published version.
+The first published version, and the first one called PortHolder. Until now it was called What's using it?
 
 - Fixed: with the details of a program folded out, the mouse wheel did nothing while the mouse was on their text.
 - Fixed: the app could crash when a button was pressed.

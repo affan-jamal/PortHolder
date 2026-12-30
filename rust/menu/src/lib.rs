@@ -109,7 +109,7 @@ fn app() -> PathBuf {
         GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, &HELD as *const _ as PCWSTR, &mut library);
         GetModuleFileNameW(library, path.as_mut_ptr(), path.len() as u32)
     };
-    PathBuf::from(String::from_utf16_lossy(&path[..length as usize])).with_file_name("WhatsUsingIt-rust.exe")
+    PathBuf::from(String::from_utf16_lossy(&path[..length as usize])).with_file_name("PortHolder.exe")
 }
 
 unsafe extern "system" fn title(_: This, _: Items, out: *mut PWSTR) -> HRESULT {
@@ -129,7 +129,7 @@ unsafe extern "system" fn name(_: This, out: *mut GUID) -> HRESULT {
 /// Hidden until it is switched on in the app.
 unsafe extern "system" fn state(_: This, _: Items, _: i32, out: *mut u32) -> HRESULT {
     let (mut on, mut size) = (0u32, 4);
-    RegGetValueW(HKEY_CURRENT_USER, w!("Software\\WhatsUsingIt"), w!("InMenu"), RRF_RT_DWORD, null_mut(), &mut on as *mut _ as _, &mut size);
+    RegGetValueW(HKEY_CURRENT_USER, w!("Software\\PortHolder"), w!("InMenu"), RRF_RT_DWORD, null_mut(), &mut on as *mut _ as _, &mut size);
     *out = if on == 1 { 0 } else { 2 };
     S_OK
 }

@@ -1,4 +1,4 @@
-//! What's using it? One small process: an icon in the tray, and a window that exists only while it is open.
+//! PortHolder One small process: an icon in the tray, and a window that exists only while it is open.
 #![windows_subsystem = "windows"]
 #![allow(unsafe_op_in_unsafe_fn, clippy::missing_safety_doc, clippy::upper_case_acronyms)]
 mod checks;
@@ -27,8 +27,8 @@ use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-const TRAY: &str = "WhatsUsingIt-rust.Tray";
-const HUB: &str = "WhatsUsingIt-rust.Hub";
+const TRAY: &str = "PortHolder.Tray";
+const HUB: &str = "PortHolder.Hub";
 
 /// Arguments: --tray starts without a window, --admin is a window on its own next to the tray copy, anything else is a question.
 fn main() {
@@ -38,7 +38,7 @@ fn main() {
     let (alone, silent) = (has("--admin"), has("--tray"));
 
     unsafe {
-        let _single = CreateMutexW(null(), 0, wide(if alone { "WhatsUsingIt-rust.Admin" } else { TRAY }).as_ptr());
+        let _single = CreateMutexW(null(), 0, wide(if alone { "PortHolder.Admin" } else { TRAY }).as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             // It may still be starting, so try for two seconds.
             for _ in 0..if silent { 0 } else { 40 } {

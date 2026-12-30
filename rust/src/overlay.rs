@@ -8,7 +8,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::{ClientToScreen, AC_SRC_OVER, BLENDFUNCTION};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-const CLASS: &str = "WhatsUsingIt-rust.Overlay";
+const CLASS: &str = "PortHolder.Overlay";
 
 pub struct Overlay(HWND);
 impl Drop for Overlay {

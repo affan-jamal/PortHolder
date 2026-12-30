@@ -1,4 +1,6 @@
-# What's using it?
+# PortHolder
+
+**See what is using your files, drives, camera and ports.**
 
 Windows says "this file is open in another program", but not in *which* one. This small app tells you, and lets you close it.
 
@@ -28,11 +30,11 @@ Free, open source, and one file of about 1 MB. It never uses the internet.
 
 | | |
 |---|---|
-| **Windows 10 and 11** | `WhatsUsingIt-windows-x64.exe` from the [latest release](../../releases/latest). Nothing to install, just run it. |
-| **Windows on ARM** | `WhatsUsingIt-windows-arm64.exe` |
-| **Mac** (macOS 14.2 or later) | `WhatsUsingIt-mac.zip`. This is an early version, see [below](#on-a-mac). |
+| **Windows 10 and 11** | `PortHolder-windows-x64.exe` from the [latest release](../../releases/latest). Nothing to install, just run it. |
+| **Windows on ARM** | `PortHolder-windows-arm64.exe` |
+| **Mac** (macOS 14.2 or later) | `PortHolder-mac.zip`. This is an early version, see [below](#on-a-mac). |
 
-The files aren't signed yet, so Windows warns you the first time: choose **More info**, then **Run anyway**. Every file is built on GitHub from the code you see here. To check one yourself: `gh attestation verify <file> --repo affan-jamal/whats-using-it`.
+The files aren't signed yet, so Windows warns you the first time: choose **More info**, then **Run anyway**. Every file is built on GitHub from the code you see here. To check one yourself: `gh attestation verify <file> --repo affan-jamal/PortHolder`.
 
 ## What it can do
 
@@ -75,8 +77,8 @@ It collects nothing, keeps no history and writes no logs. [PRIVACY.md](PRIVACY.m
 You need [Rust](https://rustup.rs). On Windows you also need the Microsoft C++ Build Tools, and on a Mac Xcode's command line tools.
 
 ```
-cd rust && cargo build --release       Windows: target\release\WhatsUsingIt-rust.exe
-sh mac/bundle.sh                       Mac: dist/WhatsUsingIt-mac.zip
+cd rust && cargo build --release       Windows: target\release\PortHolder.exe
+sh mac/bundle.sh                       Mac: dist/PortHolder-mac.zip
 ```
 
 | Folder | What is in it |
@@ -86,7 +88,7 @@ sh mac/bundle.sh                       Mac: dist/WhatsUsingIt-mac.zip
 | [mac](mac) | The Mac app |
 | [store](store) | The Microsoft Store package |
 
-`cargo test --workspace` in `rust` and `cargo test` in `mac` run the tests. `sh mac/try.sh` tries the built Mac app for real. The words are in [rust/src/lang.rs](rust/src/lang.rs); set `WHATSUSINGIT_LANG=de` to try a language. A test fails if a translation is missing.
+`cargo test --workspace` in `rust` and `cargo test` in `mac` run the tests. `sh mac/try.sh` tries the built Mac app for real. The words are in [rust/src/lang.rs](rust/src/lang.rs); set `PORTHOLDER_LANG=de` to try a language. A test fails if a translation is missing.
 
 To release, raise the version in the three `Cargo.toml` files, describe it in [CHANGELOG.md](CHANGELOG.md) and push a tag such as `v0.6.1`. GitHub builds everything and prepares a draft release.
 

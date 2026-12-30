@@ -53,7 +53,7 @@ fn aside<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static, then: imp
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "WhatsUsingItTarget"]
+    #[name = "PortHolderTarget"]
     struct Target;
 
     unsafe impl NSObjectProtocol for Target {}
@@ -151,14 +151,14 @@ impl App {
         let live: Vec<&Row> = sections.iter().filter(|s| s.private).flat_map(|s| &s.rows).collect();
         let Some(button) = self.icon.button(main) else { return };
         let words: Vec<String> = live.iter().map(|r| format!("{}: {}", r.name, r.badge)).collect();
-        let words = if words.is_empty() { "What's using it?".into() } else { words.join("\n") };
+        let words = if words.is_empty() { "PortHolder".into() } else { words.join("\n") };
         button.setToolTip(Some(&NSString::from_str(&words)));
         if self.red.replace(!live.is_empty()) != live.is_empty() {
             return;
         }
         let image = symbol(if live.is_empty() { "powerplug" } else { "powerplug.fill" });
         if let Some(image) = &image {
-            image.setAccessibilityDescription(Some(&NSString::from_str(if live.is_empty() { "What's using it?" } else { "What's using it? The camera or microphone is on" })));
+            image.setAccessibilityDescription(Some(&NSString::from_str(if live.is_empty() { "PortHolder" } else { "PortHolder The camera or microphone is on" })));
         }
         button.setImage(image.as_deref());
         button.setContentTintColor(if live.is_empty() { None } else { Some(NSColor::systemRedColor()) }.as_deref());
@@ -213,7 +213,7 @@ impl App {
         let login = self.item(menu, "Open at Login", Some(Act::AtLogin), main);
         login.setState(if at_login() { NSControlStateValueOn } else { NSControlStateValueOff });
         let quit = NSMenuItem::new(main);
-        quit.setTitle(&NSString::from_str("Quit What's using it?"));
+        quit.setTitle(&NSString::from_str("Quit PortHolder"));
         quit.setKeyEquivalent(&NSString::from_str("q"));
         unsafe { quit.setAction(Some(sel!(terminate:))) };
         menu.addItem(&quit);

@@ -1,5 +1,5 @@
 [package]
-name = "whats-using-it"
+name = "portholder"
 version = "0.6.2"
 edition = "2021"
 license = "MIT"
@@ -9,7 +9,7 @@ description = "Shows which program is using a file, folder, USB drive, camera, m
 members = ["menu"]
 
 [[bin]]
-name = "WhatsUsingIt-rust"
+name = "PortHolder"
 path = "src/main.rs"
 
 [dependencies.windows-sys]

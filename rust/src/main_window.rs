@@ -29,15 +29,15 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-pub const CLASS: &str = "WhatsUsingIt-rust.Window";
-const LIST: &str = "WhatsUsingIt-rust.List";
-const DIALOG: &str = "WhatsUsingIt-rust.Dialog";
+pub const CLASS: &str = "PortHolder.Window";
+const LIST: &str = "PortHolder.List";
+const DIALOG: &str = "PortHolder.Dialog";
 /// Time for the next frame of whatever moves.
 const FRAME: u32 = WM_APP + 1;
 const FORGET: usize = 2;
 /// Stands for the program a row is about, next to the numbers of the programs in it.
 const SUBJECT: usize = usize::MAX;
-const NAME: &str = "What's using it?";
+const NAME: &str = "PortHolder";
 /// Seconds the glass takes to get to another tab.
 const SLIDE: f32 = 0.26;
 /// Seconds after which a third of the way is left when the wheel scrolls, and one turn of the arrows on "Check again".

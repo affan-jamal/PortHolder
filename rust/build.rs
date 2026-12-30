@@ -47,8 +47,8 @@ fn version() -> Vec<u8> {
     let (high, low) = (part("CARGO_PKG_VERSION_MAJOR") << 16 | part("CARGO_PKG_VERSION_MINOR"), part("CARGO_PKG_VERSION_PATCH") << 16);
     let fixed: Vec<u8> = [0xFEEF04BD, 0x10000, high, low, high, low, 0x3F, 0, 0x40004, 1, 0, 0, 0].iter().flat_map(|n: &u32| n.to_le_bytes()).collect();
     let texts = [
-        ("FileDescription", "What's using it?"),
-        ("ProductName", "What's using it?"),
+        ("FileDescription", "PortHolder"),
+        ("ProductName", "PortHolder"),
         ("FileVersion", &version),
         ("ProductVersion", &version),
         ("CompanyName", "Affan Jamal"),
