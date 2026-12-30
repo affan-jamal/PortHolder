@@ -17,7 +17,7 @@ use windows_sys::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-pub const CLASS: &str = "WhatsUsingIt-rust.Widget";
+pub const CLASS: &str = "PortHolder.Widget";
 const QUIET_AGAIN: usize = 3;
 /// How the user wants it, as the settings keep it.
 pub const OFF: i32 = 0;
@@ -94,8 +94,8 @@ pub fn show(how: i32) {
         // Above others, out of the taskbar, never taking the keyboard.
         let in_tray = how == TRAY;
         let extended = WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW;
-        let window = create(CLASS, "What's using it? widget", WS_POPUP, extended | WS_EX_NOACTIVATE, null_mut());
-        let note = create(CLASS, "What's using it? note", WS_POPUP, if in_tray { extended } else { extended | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT }, null_mut()); // clicks pass through the note, not the panel
+        let window = create(CLASS, "PortHolder widget", WS_POPUP, extended | WS_EX_NOACTIVATE, null_mut());
+        let note = create(CLASS, "PortHolder note", WS_POPUP, if in_tray { extended } else { extended | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT }, null_mut()); // clicks pass through the note, not the panel
         let mut area = RECT::default();
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut area as *mut _ as _, 0);
         let s = |size: f32| (size * scale_of(window)) as i32;

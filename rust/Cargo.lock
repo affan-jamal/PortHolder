@@ -3,14 +3,14 @@
 version = 4
 
 [[package]]
-name = "whats-using-it"
+name = "portholder"
 version = "0.6.2"
 dependencies = [
  "windows-sys",
 ]
 
 [[package]]
-name = "whats-using-it-menu"
+name = "portholder-menu"
 version = "0.6.2"
 dependencies = [
  "windows-sys",

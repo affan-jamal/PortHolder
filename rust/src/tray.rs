@@ -45,7 +45,7 @@ fn icon(flags: u32) -> NOTIFYICONDATAW {
     let mut icon = NOTIFYICONDATAW { cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: hub(), uID: 1, uFlags: flags, uCallbackMessage: ICON, ..Default::default() };
     STATUS.with_borrow(|(dotted, words)| {
         icon.hIcon = if dotted.is_null() { load_icon(SM_CXSMICON) } else { *dotted };
-        copy(&mut icon.szTip, format!("What's using it?\n{words}").trim_end());
+        copy(&mut icon.szTip, format!("PortHolder\n{words}").trim_end());
     });
     icon
 }
@@ -96,7 +96,7 @@ pub fn follow_theme() {
 
 pub fn notify(text: &str) {
     let mut icon = icon(NIF_INFO);
-    copy(&mut icon.szInfoTitle, "What's using it?");
+    copy(&mut icon.szInfoTitle, "PortHolder");
     copy(&mut icon.szInfo, text);
     unsafe { Shell_NotifyIconW(NIM_MODIFY, &icon) };
 }

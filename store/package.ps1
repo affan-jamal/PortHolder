@@ -1,4 +1,4 @@
-# Builds the package for the Microsoft Store: dist\WhatsUsingIt.msixbundle, for normal and ARM PCs.
+# Builds the package for the Microsoft Store: dist\PortHolder.msixbundle, for normal and ARM PCs.
 # Needs Rust and the Windows SDK. For ARM it also needs either Visual Studio's ARM64 build tools,
 # or: cargo install xwin; xwin --accept-license --arch aarch64 splat --output $env:LOCALAPPDATA\xwin
 # The Store signs the package itself, so there is nothing to sign here.
@@ -28,7 +28,7 @@ foreach ($kind in @('x64', 'x86_64-pc-windows-msvc'), @('arm64', 'aarch64-pc-win
 
   $folder = "$work\$architecture"
   New-Item -ItemType Directory $folder | Out-Null
-  Copy-Item "$root\rust\target\$target\release\WhatsUsingIt-rust.exe", "$root\rust\target\$target\release\WhatsUsingItMenu.dll" $folder
+  Copy-Item "$root\rust\target\$target\release\PortHolder.exe", "$root\rust\target\$target\release\PortHolderMenu.dll" $folder
   Copy-Item "$PSScriptRoot\assets" $folder -Recurse
   $manifest = Get-Content "$PSScriptRoot\AppxManifest.xml" -Raw -Encoding UTF8
   $values = @{ Name = $identity.Name; Publisher = $identity.Publisher; PublisherDisplayName = $identity.PublisherDisplayName; Version = $version; Architecture = $architecture }
@@ -42,7 +42,7 @@ foreach ($kind in @('x64', 'x86_64-pc-windows-msvc'), @('arm64', 'aarch64-pc-win
   $split = $config.SelectSingleNode('//packaging'); if ($split) { [void]$split.ParentNode.RemoveChild($split) }
   $config.Save("$work\priconfig.xml")
   Invoke-Tool "$tools\makepri.exe" new /pr $folder /cf "$work\priconfig.xml" /mn "$folder\AppxManifest.xml" /of "$folder\resources.pri" /o | Out-Null
-  Invoke-Tool "$tools\makeappx.exe" pack /d $folder /p "$work\packages\WhatsUsingIt-$architecture.msix" /o | Out-Null
+  Invoke-Tool "$tools\makeappx.exe" pack /d $folder /p "$work\packages\PortHolder-$architecture.msix" /o | Out-Null
 }
-Invoke-Tool "$tools\makeappx.exe" bundle /d "$work\packages" /p "$root\dist\WhatsUsingIt.msixbundle" /bv "$version.0" /o | Out-Null
-Get-Item "$root\dist\WhatsUsingIt.msixbundle" | Select-Object FullName, Length
+Invoke-Tool "$tools\makeappx.exe" bundle /d "$work\packages" /p "$root\dist\PortHolder.msixbundle" /bv "$version.0" /o | Out-Null
+Get-Item "$root\dist\PortHolder.msixbundle" | Select-Object FullName, Length

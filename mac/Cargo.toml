@@ -1,5 +1,5 @@
 [package]
-name = "whats-using-it-mac"
+name = "portholder-mac"
 version = "0.6.2"
 edition = "2021"
 license = "MIT"
@@ -8,7 +8,7 @@ description = "Shows in the Mac's menu bar what is using your camera, microphone
 [workspace]
 
 [[bin]]
-name = "WhatsUsingIt"
+name = "PortHolder"
 path = "src/main.rs"
 
 [target.'cfg(target_os = "macos")'.dependencies]

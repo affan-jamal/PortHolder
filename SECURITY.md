@@ -11,7 +11,7 @@ Only the [latest release](../../releases/latest) gets fixes.
 Download only from this repository's [releases](../../releases). GitHub builds every file there from the code you see, and signs a record of that. With the [GitHub command line tool](https://cli.github.com):
 
 ```
-gh attestation verify <file> --repo affan-jamal/whats-using-it
+gh attestation verify <file> --repo affan-jamal/PortHolder
 ```
 
 Without it, compare the file with `SHA256SUMS.txt` in the same release: `Get-FileHash <file>` on Windows, `shasum -a 256 <file>` on a Mac.

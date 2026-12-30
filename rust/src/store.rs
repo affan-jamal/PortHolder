@@ -60,7 +60,7 @@ fn startup_task() -> Option<Com> {
     unsafe {
         let class = Text::new("Windows.ApplicationModel.StartupTask");
         let tasks = Com::from(|out| RoGetActivationFactory(class.0, &STATICS, out))?;
-        let id = Text::new("WhatsUsingIt");
+        let id = Text::new("PortHolder");
         let answer = Com::from(|out| com!(tasks, 7, HSTRING, *mut *mut c_void)(tasks.0, id.0, out))?;
         finished(&answer).then(|| Com::from(|out| com!(answer, 8, *mut *mut c_void)(answer.0, out)))?
     }

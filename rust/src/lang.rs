@@ -1,12 +1,12 @@
 //! The words of the app in other languages. The English text is the key, so nothing breaks when a translation is missing.
-//! To add a language: add its column to `WORDS` and its number to `column`. To try one: set WHATSUSINGIT_LANG=de.
+//! To add a language: add its column to `WORDS` and its number to `column`. To try one: set PORTHOLDER_LANG=de.
 use std::sync::OnceLock;
 use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 
 fn column() -> usize {
     static COLUMN: OnceLock<usize> = OnceLock::new();
     *COLUMN.get_or_init(|| {
-        let asked = std::env::var("WHATSUSINGIT_LANG").unwrap_or_default();
+        let asked = std::env::var("PORTHOLDER_LANG").unwrap_or_default();
         // The lower ten bits are the language, the rest is the country.
         let windows = if cfg!(test) { 0 } else { (unsafe { GetUserDefaultUILanguage() }) & 0x3FF };
         match (asked.as_str(), windows) {

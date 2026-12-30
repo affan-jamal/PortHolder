@@ -1,6 +1,6 @@
 # Privacy
 
-*What's using it?* collects nothing. It never connects to the internet, has no accounts, ads or statistics, keeps no history and writes no logs. Nothing it finds leaves your PC or is saved.
+*PortHolder* collects nothing. It never connects to the internet, has no accounts, ads or statistics, keeps no history and writes no logs. Nothing it finds leaves your PC or is saved.
 
 ## What it looks at
 

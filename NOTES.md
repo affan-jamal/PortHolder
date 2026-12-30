@@ -2,8 +2,9 @@
 
 What changed in each update, why, and what is still open. Newest first. [CHANGELOG.md](CHANGELOG.md) is the short version for users.
 
-## 0.6.2, 30 December 2026: the wheel over the details
+## 0.6.2, 30 December 2026: PortHolder, and a safe first release
 
+- **New name: PortHolder.** The user chose it. It says what the app answers, who is holding something, and nothing with that name turned up on GitHub or crates.io (trademarks and the Store were not checked). "What's using this?" in the right-click menu stays, because that is the question itself. The file is `PortHolder.exe`, without "-rust", because there is no other edition any more. Nobody else had the old version, so nothing moves old settings over.
 - **The wheel now scrolls over folded-out details.** Each value there is a text box, so it can be selected and copied. A text box of several lines keeps the wheel for itself, even when it has nothing to scroll. `words_proc` hands it to the list. A test sends the wheel to such a box: on 0.6.1 the list stays where it is, now it moves as it does elsewhere.
 - **The rare crash on a press is fixed.** Many presses remove the button that was pressed. That happened while Windows was still working on it, so Windows wrote into memory that was already used for something else. It is at least as old as 0.6.1 and showed as a sound test that sometimes failed. A crash dump showed the cause. Now the press is handled just after Windows is done. Pressing buttons for half a minute crashed the old build in 5 of 17 runs and the new one in none of 11, with about 3,000 presses each.
 - **A program that has just ended no longer counts as running.** Windows can still list it for a moment and give its start time, which is what the app compares. GitHub's PC caught it in the first check; it never showed in 320 tries here. `fill` now asks whether the program has ended.

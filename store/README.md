@@ -5,7 +5,7 @@ The Store signs the app for free, so people get no "unknown publisher" warning, 
 ## Once
 
 1. Register as an individual developer at [Partner Center](https://partner.microsoft.com/dashboard). It is free.
-2. Create an app and reserve the name "What's using it?".
+2. Create an app and reserve the name "PortHolder".
 3. Open **Product management > Product identity** and copy the three values into `identity.json`:
 
    | Partner Center | identity.json |
@@ -20,7 +20,7 @@ If the name is taken, reserve another one and also change it in both `DisplayNam
 
 1. Raise `version` in `rust/Cargo.toml`, `rust/menu/Cargo.toml` and `mac/Cargo.toml`.
 2. Run `powershell -ExecutionPolicy Bypass -File store\package.ps1`. It says at the top what it needs. Or push a version tag: GitHub then builds the same file, under **Actions**, as `for-the-store`.
-3. Upload `dist\WhatsUsingIt.msixbundle`. The texts for the form are in [LISTING.md](LISTING.md).
+3. Upload `dist\PortHolder.msixbundle`. The texts for the form are in [LISTING.md](LISTING.md).
 
 ## Try the package on your own PC
 

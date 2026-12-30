@@ -7,9 +7,9 @@ use windows_sys::Win32::System::Registry::*;
 
 pub const USER: HKEY = HKEY_CURRENT_USER;
 pub const MACHINE: HKEY = HKEY_LOCAL_MACHINE;
-const OWN: &str = "Software\\WhatsUsingIt";
+const OWN: &str = "Software\\PortHolder";
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const NAME: &str = "WhatsUsingIt";
+const NAME: &str = "PortHolder";
 /// Only for the package. The other copies look at the menu entry itself.
 const IN_MENU: &str = "InMenu";
 const MENU_PLACES: [&str; 4] = ["*\\shell", "Directory\\shell", "Directory\\Background\\shell", "Drive\\shell"];

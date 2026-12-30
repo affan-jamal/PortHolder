@@ -3,7 +3,7 @@
 # Run bundle.sh first. Leaves what it printed and a picture of the open menu in build/try.
 set -eu
 cd "$(dirname "$0")/.."
-app="build/mac/What's using it.app"
+app="build/mac/PortHolder.app"
 out=build/try
 rm -rf "$out"
 mkdir -p "$out"
@@ -17,10 +17,10 @@ python3 -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 & pids=$!
 caffeinate -d & pids="$pids $!"
 tail -f "$hold/draft.txt" >/dev/null & pids="$pids $!"
 tail -f /Volumes/TryDrive/on-drive.txt >/dev/null & pids="$pids $!"
-trap 'kill $pids 2>/dev/null || true; pkill -x WhatsUsingIt || true; sleep 1; hdiutil detach -quiet -force /Volumes/TryDrive || true; rm -rf "$hold"' EXIT
+trap 'kill $pids 2>/dev/null || true; pkill -x PortHolder || true; sleep 1; hdiutil detach -quiet -force /Volumes/TryDrive || true; rm -rf "$hold"' EXIT
 sleep 3
 
-"$app/Contents/MacOS/WhatsUsingIt" --print "$hold/draft.txt" | tee "$out/found.txt"
+"$app/Contents/MacOS/PortHolder" --print "$hold/draft.txt" | tee "$out/found.txt"
 failed=0
 must() { grep -q -- "$1" "$out/found.txt" && echo "ok    $2" || { echo "FAIL  $2"; failed=1; }; }
 must '8123' 'finds the port'
@@ -32,7 +32,7 @@ must 'TryDrive  In use' 'finds the drive in use'
 
 open "$app" --args --open
 sleep 8
-pgrep -x WhatsUsingIt >/dev/null && echo 'ok    the app keeps running' || { echo 'FAIL  the app stopped'; failed=1; }
+pgrep -x PortHolder >/dev/null && echo 'ok    the app keeps running' || { echo 'FAIL  the app stopped'; failed=1; }
 # A picture for people to look at. Some Macs don't allow it, and that says nothing about the app.
 screencapture -x "$out/menu.png" || echo 'no picture: screen recording is not allowed here'
 exit $failed
