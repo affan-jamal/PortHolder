@@ -195,7 +195,7 @@ pub unsafe fn received(l: LPARAM) -> String {
 
 pub unsafe extern "system" fn proc(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     match message {
-        crate::RUN => crate::run_later(l),
+        crate::RUN => crate::run_later(),
         WM_HOTKEY => open(""),
         WM_COPYDATA => {
             let question = received(l);

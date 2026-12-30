@@ -104,6 +104,12 @@ pub fn is_part_of_macos(path: &str) -> bool {
     system || path.starts_with("/usr/libexec/") || path.starts_with("/usr/sbin/") || path.starts_with("/sbin/")
 }
 
+/// Programs choose their own names, and those end up in our questions. So no line breaks, nothing that turns the reading direction around, and not endless.
+pub fn tidy(name: &str) -> String {
+    let turns = |c: char| matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}');
+    name.chars().filter(|&c| !turns(c)).map(|c| if c.is_control() { ' ' } else { c }).take(120).collect()
+}
+
 /// One row for each app, and one for each process that has no app.
 pub fn rows(processes: Vec<(i32, String)>) -> Vec<Row> {
     let mut all: Vec<Row> = vec![];
@@ -120,7 +126,7 @@ pub fn rows(processes: Vec<(i32, String)>) -> Vec<Row> {
             None if last(&file).starts_with("com.apple.WebKit") => "Safari or a web view".into(),
             None => last(&file),
         };
-        all.push(Row { name, path: app.unwrap_or(&file).into(), processes: vec![(pid, file.clone())], ..Default::default() });
+        all.push(Row { name: tidy(&name), path: app.unwrap_or(&file).into(), processes: vec![(pid, file.clone())], ..Default::default() });
     }
     all.sort_by_key(|r| r.name.to_lowercase());
     all
@@ -184,6 +190,11 @@ Listed by owning process:
         let python = "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Resources/Python.app";
         assert_eq!(app_of(&format!("{python}/Contents/MacOS/Python")), Some(python));
         assert_eq!(app_of("/opt/homebrew/bin/node"), None);
+    }
+
+    #[test]
+    fn names_cannot_fool_the_reader() {
+        assert_eq!(rows(vec![(1, "/tmp/a\nSafe to quit \u{202E}gpj".into())])[0].name, "a Safe to quit gpj");
     }
 
     #[test]

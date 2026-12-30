@@ -1,5 +1,5 @@
 //! What to do once nothing uses a file, folder or drive any more.
-use crate::checks::{Query, Thing};
+use crate::checks::{real_path, Query, Thing};
 use crate::drives;
 use crate::lang::f;
 use crate::programs::{file_name, wide};
@@ -25,6 +25,21 @@ impl Then {
             Then::Delete => f("Waiting for {0} to be free. Then it goes to the Recycle Bin. You can close this window.", &[name]),
             Then::Move(to) => f("Waiting for {0} to be free. Then it moves to {1}. You can close this window.", &[name, to]),
             Then::Rename(to) => f("Waiting for {0} to be free. Then it will be renamed to {1}. You can close this window.", &[name, to]),
+        }
+    }
+
+    /// Where the thing really is, and where it should go, after every link on the way.
+    pub fn places(&self, thing: &Thing) -> [Option<String>; 2] {
+        let from = if let Query::File(path) | Query::Folder(path) = &thing.query { real_path(path) } else { None };
+        [from, if let Then::Move(folder) = self { real_path(folder) } else { None }]
+    }
+
+    /// While it waited, another program can have swapped a folder on the way for a link to somewhere else. Then nothing happens.
+    pub fn run_there(&self, thing: &Thing, places: &[Option<String>; 2]) -> String {
+        if self.places(thing) == *places {
+            self.run(thing)
+        } else {
+            f("{0} is free, but Windows couldn't finish the job. Try it in File Explorer.", &[&thing.title])
         }
     }
 

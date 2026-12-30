@@ -8,6 +8,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Globalization::*;
 use windows_sys::Win32::Storage::FileSystem::*;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
+use windows_sys::Win32::System::SystemInformation::GetSystemWindowsDirectoryW;
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::System::Time::FileTimeToSystemTime;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -127,7 +128,7 @@ impl Running {
                 return at;
             }
             match self.all.get(&at.parent) {
-                Some(parent) if at.path.is_some() && parent.path == at.path && parent.started <= at.started && parent.pid != at.pid => at = parent,
+                Some(parent) if at.path.is_some() && parent.path == at.path && parent.started < at.started => at = parent,
                 _ => return program,
             }
         }
@@ -215,6 +216,23 @@ impl Running {
 
 pub fn same(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b) || a.to_lowercase() == b.to_lowercase()
+}
+
+pub fn is_inside(path: &str, folder: &str) -> bool {
+    let folder = folder.trim_end_matches('\\');
+    path.get(..folder.len()).is_some_and(|start| same(start, folder)) && matches!(path.as_bytes().get(folder.len()), None | Some(b'\\'))
+}
+
+/// Programs and files choose their own names, and those end up in our questions. So no line breaks, nothing that turns the reading direction around, and not endless.
+pub fn tidy(name: &str) -> String {
+    const MOST: usize = 120;
+    let turns = |c: char| matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}');
+    let mut tidy: String = name.chars().filter(|&c| !turns(c)).map(|c| if c.is_control() { ' ' } else { c }).take(MOST + 1).collect();
+    if tidy.chars().count() > MOST {
+        tidy.pop();
+        tidy.push('\u{2026}');
+    }
+    tidy
 }
 
 pub fn file_name(path: &str) -> &str {
@@ -308,11 +326,24 @@ pub fn at(point: POINT) -> Option<(Program, HWND)> {
     }
 }
 
-fn why_not_close(program: &Program) -> Option<&'static str> {
+/// By its place, because anyone can call a program svchost.exe. Not from %SystemRoot%, which any program can change for this user.
+pub fn is_in_windows(path: &str) -> bool {
+    static FOLDER: OnceLock<String> = OnceLock::new();
+    is_inside(
+        path,
+        FOLDER.get_or_init(|| {
+            let mut folder = [0u16; 260];
+            unsafe { GetSystemWindowsDirectoryW(folder.as_mut_ptr(), 260) };
+            narrow(&folder)
+        }),
+    )
+}
+
+pub fn why_not_close(program: &Program) -> Option<&'static str> {
     let exe = program.exe.to_lowercase();
     if exe == "explorer.exe" {
         Some(t("Close its folder windows yourself."))
-    } else if program.pid <= 4 || program.critical || WINDOWS_PARTS.contains(&exe.as_str()) {
+    } else if program.pid <= 4 || program.critical || WINDOWS_PARTS.contains(&exe.as_str()) && program.path.as_deref().is_some_and(is_in_windows) {
         Some(t("Part of Windows, so it stays open."))
     } else if program.path.is_none() {
         Some(t("Windows protects this program."))
@@ -327,8 +358,14 @@ pub fn friendly_name(program: &Program) -> String {
         return "Windows".into();
     }
     let Some(path) = &program.path else { return stem(&program.exe).to_string() };
-    let mut names = NAMES.get_or_init(Default::default).lock().unwrap();
-    names.entry(path.clone()).or_insert_with(|| description(path).unwrap_or_else(|| stem(&program.exe).to_string())).clone()
+    let names = NAMES.get_or_init(Default::default);
+    if let Some(name) = names.lock().unwrap().get(path) {
+        return name.clone();
+    }
+    // Without holding the list, because a file on a slow network can take long.
+    let name = tidy(&description(path).unwrap_or_else(|| stem(&program.exe).to_string()));
+    names.lock().unwrap().insert(path.clone(), name.clone());
+    name
 }
 
 /// What the program file calls itself.
@@ -356,7 +393,9 @@ fn description(path: &str) -> Option<String> {
         languages.extend([(0x409, 0x4B0), (0x409, 0x4E4), (0x409, 0)]);
         languages.into_iter().find_map(|(language, page)| {
             let (at, length) = read(&format!("\\StringFileInfo\\{language:04x}{page:04x}\\FileDescription"))?;
-            let name = narrow(std::slice::from_raw_parts(at, length)).trim().to_string();
+            // The file itself says how long this is, so never read past what we have of it.
+            let room = (data.as_ptr_range().end as usize).saturating_sub(at as usize) / 2;
+            let name = narrow(std::slice::from_raw_parts(at, length.min(room))).trim().to_string();
             (!name.is_empty()).then_some(name)
         })
     }
