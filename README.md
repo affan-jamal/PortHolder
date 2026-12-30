@@ -1,62 +1,89 @@
-# PortHolder
+<p align="center">
+  <img src="docs/banner.jpg" alt="PortHolder. See what is using your files, drives, camera and ports. Then close it. For Windows and Mac, free." width="100%">
+</p>
 
-**See what is using your files, drives, camera and ports.**
+<p align="center">
+  <a href="https://github.com/affan-jamal/PortHolder/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="#what-it-answers">What it answers</a> &nbsp;·&nbsp;
+  <a href="#what-it-can-do">What it can do</a> &nbsp;·&nbsp;
+  <a href="#private-and-safe">Private and safe</a> &nbsp;·&nbsp;
+  <a href="#build-it-yourself">Build it</a>
+</p>
 
-Windows says "this file is open in another program", but not in *which* one. This small app tells you, and lets you close it.
+<p align="center">
+  <a href="https://github.com/affan-jamal/PortHolder/actions/workflows/check.yml"><img src="https://github.com/affan-jamal/PortHolder/actions/workflows/check.yml/badge.svg?branch=main" alt="State of the automatic checks"></a>
+</p>
 
-![A document is dropped on the window, and it says which program has it open](store/screenshots/3-file.png)
+> **"The action can't be completed because the file is open in another program."**
 
-You may need it when:
+Which program? Windows doesn't say. PortHolder does, and it can close that program for you, or wait and finish the job when the file is free.
 
-- you want to delete, move or rename a file or folder, and Windows says it is open somewhere
-- a USB drive won't eject, and you don't want to just pull it out
-- the camera light is on, or the microphone icon shows, and you didn't expect it
-- something plays sound and you can't find where
-- the PC doesn't go to sleep by itself
-- you are a developer, and port 3000 is already taken
+It is free, open source, and one file of about 1 MB. Nothing to install.
 
-It answers for:
+<p align="center">
+  <img src="docs/demo.gif" width="760" alt="Four steps. 1: drop a file on it, and it names the program that has it open. 2: choose to delete, move or rename the file. 3: it asks first, and says what will happen. 4: it waits, and does it once the file is free.">
+</p>
 
-- **Files and folders** that can't be deleted, moved or renamed
-- **USB drives and SD cards** that won't eject
-- **Camera, microphone, location and screen recording**: which program is using them right now
-- **Sound**: which program is making it, with a mute button
-- **Sleep**: what is keeping the PC awake (needs administrator)
-- **Ports**: which program, and which project, is on port 3000
+## What it answers
 
-Free, open source, and one file of about 1 MB. It never uses the internet.
+<table>
+<tr><th></th><th align="left">When</th><th align="left">PortHolder shows</th></tr>
+<tr><td width="56"><img src="docs/file.svg" width="28" height="28" alt=""></td><td><b>A file won't delete, move or rename</b></td><td>The program that has it open, and a way to finish the job once it lets go</td></tr>
+<tr><td width="56"><img src="docs/folder-open.svg" width="28" height="28" alt=""></td><td><b>A folder is "in use"</b></td><td>Which program, and which files in it</td></tr>
+<tr><td width="56"><img src="docs/usb.svg" width="28" height="28" alt=""></td><td><b>A USB drive won't eject</b></td><td>What still uses the drive. It can eject it as soon as it's free</td></tr>
+<tr><td width="56"><img src="docs/video-camera.svg" width="28" height="28" alt=""></td><td><b>The camera light is on</b></td><td>Who uses the camera, microphone or location, or records your screen</td></tr>
+<tr><td width="56"><img src="docs/speaker-high.svg" width="28" height="28" alt=""></td><td><b>Something is playing sound</b></td><td>Which program, with a mute button</td></tr>
+<tr><td width="56"><img src="docs/moon.svg" width="28" height="28" alt=""></td><td><b>The PC won't go to sleep</b></td><td>What keeps it awake (needs administrator)</td></tr>
+<tr><td width="56"><img src="docs/plugs-connected.svg" width="28" height="28" alt=""></td><td><b>Port 3000 is already taken</b></td><td>The program <b>and the project</b> behind it, and who can connect</td></tr>
+</table>
 
 ## Download
 
-| | |
+| Your computer | File |
 |---|---|
-| **Windows 10 and 11** | `PortHolder-windows-x64.exe` from the [latest release](../../releases/latest). Nothing to install, just run it. |
-| **Windows on ARM** | `PortHolder-windows-arm64.exe` |
-| **Mac** (macOS 14.2 or later) | `PortHolder-mac.zip`. This is an early version, see [below](#on-a-mac). |
+| **Windows 10 or 11** | [**PortHolder-windows-x64.exe**](https://github.com/affan-jamal/PortHolder/releases/latest/download/PortHolder-windows-x64.exe) |
+| **Windows on ARM** | [PortHolder-windows-arm64.exe](https://github.com/affan-jamal/PortHolder/releases/latest/download/PortHolder-windows-arm64.exe) |
+| **Mac**, macOS 14.2 or later | [PortHolder-mac.zip](https://github.com/affan-jamal/PortHolder/releases/latest/download/PortHolder-mac.zip), an early version: [read this first](#on-a-mac) |
 
-The files aren't signed yet, so Windows warns you the first time: choose **More info**, then **Run anyway**. Every file is built on GitHub from the code you see here. To check one yourself: `gh attestation verify <file> --repo affan-jamal/PortHolder`.
+> [!NOTE]
+> The files aren't signed yet, so Windows warns you the first time. Choose **More info**, then **Run anyway**. Every file is built on GitHub from the code you see here, and you can [check that yourself](SECURITY.md).
 
 ## What it can do
 
-![Port 39000 is used by Node.js, with the project's name, who can connect and the program's place](store/screenshots/5-port.png)
+<table>
+<tr>
+<td width="50%"><img src="docs/port.png" alt="Port 39000 is used by Node.js. Below it: the project's name, who can connect, and where the program is."></td>
+<td width="50%"><img src="docs/choices.png" alt="What should happen to Packing list.docx when it's free? Delete it, move it or rename it."></td>
+</tr>
+<tr>
+<td valign="top"><b>Names the project, not just "node.exe"</b><br>Each port, who can reach it, the open files, where the program is and how long it has been running.</td>
+<td valign="top"><b>Finishes the job for you</b><br>It tells you when a file is free, or deletes, moves, renames or ejects as soon as nothing uses it. Deleting uses the Recycle Bin, and nothing is ever replaced.</td>
+</tr>
+</table>
 
-- **Ask about something**: drop a file or folder on the window, or type a path, a port number or a program's name.
-- **See everything at once**: the tabs at the top light up for what is in use. Press one to see only that.
+**Ask in the way that suits you**
+
+- **Drop** a file or folder on the window, or type a path, a port number or a program's name.
 - **Drag the port icon** onto any window to see what that program is using.
-- **Fold out the details**: each port and who can reach it, the open files, where the program is and how long it has been running.
-- **Check again** looks once more. The arrows turn while it does.
-- **Close it**: a program is asked to close, so it can offer to save first. If it doesn't, you can force it. The app always asks first, and says what will be cut off or lost.
-- **Don't want to wait?** Let it tell you when a file is free, or delete, move, rename or eject as soon as nothing uses it any more. Deleting uses the Recycle Bin, and nothing is ever replaced.
+- **Right-click** a file, folder or drive in File Explorer: *What's using this?*
 - **Win + Alt + U** opens it from anywhere.
+- Or ask nothing: the tabs at the top light up for everything that is in use now.
 
-The gear at the top has the rest:
+**Close it carefully**
 
-- **Light or dark**, or the same as Windows
-- **See what's in use at a glance**: a small bar on the desktop, or a panel at the icon next to the clock, with a red dot while something private is in use. Blue means in use; red is kept for the camera, microphone, location and screen
-- **Right-click menu**: "What's using this?" on files, folders and drives in File Explorer
-- **Start with Windows**
+A program is asked to close first, so it can offer to save. Only if it doesn't, you can force it. PortHolder always asks you before, and says what will be cut off or lost.
 
-It is in English, Spanish, German, French, Brazilian Portuguese and Hindi. Native speakers haven't checked the translations yet, so corrections are welcome.
+**Keep an eye on it**
+
+A small bar on the desktop, or a panel at the icon next to the clock, shows what is in use. Blue means in use. Red is kept for the camera, microphone, location and screen.
+
+It comes in light and dark, and in English, Spanish, German, French, Brazilian Portuguese and Hindi. Native speakers haven't checked the translations yet, so corrections are welcome.
+
+## Private and safe
+
+- **It collects nothing.** No account, no history, no logs, and no code to go online. [PRIVACY.md](PRIVACY.md) lists what it looks at and what it saves.
+- **It asks first.** Nothing is closed, deleted, moved or renamed without your yes.
+- **You can check it.** All the code is here, and every download carries GitHub's proof that it was built from it. [SECURITY.md](SECURITY.md) shows how to check that, and how to report a problem privately.
 
 ## On a Mac
 
@@ -68,11 +95,23 @@ It is new, in English only, and tested mostly by GitHub's own Macs, so please [s
 - macOS doesn't tell apps which program has the camera, only that it is on. Location and screen recording aren't shown at all.
 - It sees your own programs, not those of other users or most of the system's.
 
-## Privacy
+## Good to know
 
-It collects nothing, keeps no history and writes no logs. [PRIVACY.md](PRIVACY.md) lists what it looks at and what it saves.
+<details>
+<summary><b>Known limits on Windows</b></summary>
 
-## Build it
+- Programs that run as administrator, or as another user, only show up fully after **Check as administrator**. Parts of Windows can't be closed from here.
+- If several copies of a program are running, Windows doesn't say which one has the camera, so the app won't close one for you.
+- Dragging files in doesn't work while it runs as administrator, because Windows blocks it. Paste the path instead.
+- Windows doesn't always say which program is behind a refused eject.
+- "Delete, move or rename" works on paths of up to 260 letters.
+
+</details>
+
+## Build it yourself
+
+<details>
+<summary><b>What you need, where things are, and how to test and release</b></summary>
 
 You need [Rust](https://rustup.rs). On Windows you also need the Microsoft C++ Build Tools, and on a Mac Xcode's command line tools.
 
@@ -92,13 +131,9 @@ sh mac/bundle.sh                       Mac: dist/PortHolder-mac.zip
 
 To release, raise the version in the three `Cargo.toml` files, describe it in [CHANGELOG.md](CHANGELOG.md) and push a tag such as `v0.6.1`. GitHub builds everything and prepares a draft release.
 
-## Known limits on Windows
+</details>
 
-- Programs that run as administrator, or as another user, only show up fully after **Check as administrator**. Parts of Windows can't be closed from here.
-- If several copies of a program are running, Windows doesn't say which one has the camera, so the app won't close one for you.
-- Dragging files in doesn't work while it runs as administrator, because Windows blocks it. Paste the path instead.
-- Windows doesn't always say which program is behind a refused eject.
-- "Delete, move or rename" works on paths of up to 260 letters.
+Found something wrong, or missing? [Tell me](https://github.com/affan-jamal/PortHolder/issues). What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
