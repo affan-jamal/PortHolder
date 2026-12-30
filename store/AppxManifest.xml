@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:desktop10="http://schemas.microsoft.com/appx/manifest/desktop/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap10 com desktop desktop4 desktop5 desktop10 rescap">
+
+  <!-- package.ps1 fills in the words in curly brackets, from identity.json and rust/Cargo.toml. -->
+  <Identity Name="{Name}" Publisher="{Publisher}" Version="{Version}.0" ProcessorArchitecture="{Architecture}"/>
+  <Properties>
+    <DisplayName>What's using it?</DisplayName>
+    <PublisherDisplayName>{PublisherDisplayName}</PublisherDisplayName>
+    <Logo>assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US"/>
+    <Resource Language="es-ES"/>
+    <Resource Language="de-DE"/>
+    <Resource Language="fr-FR"/>
+    <Resource Language="pt-BR"/>
+    <Resource Language="hi-IN"/>
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="WhatsUsingIt-rust.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="What's using it?" Description="Shows which program is using a file, folder, USB drive, camera, microphone or port, and lets you close it."
+        Square150x150Logo="assets\Square150x150Logo.png" Square44x44Logo="assets\Square44x44Logo.png" BackgroundColor="transparent"/>
+      <Extensions>
+        <!-- Off until it is switched on in the app. -->
+        <desktop:Extension Category="windows.startupTask" Executable="WhatsUsingIt-rust.exe" EntryPoint="Windows.FullTrustApplication" uap10:Parameters="--tray">
+          <desktop:StartupTask TaskId="WhatsUsingIt" Enabled="false" DisplayName="What's using it?"/>
+        </desktop:Extension>
+        <!-- "What's using this?" in the right-click menu. The library hides it until it is switched on in the app. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="What's using it? menu">
+              <com:Class Id="7d0c6b1e-52a4-4f0b-9a3d-c1f2b7e84a65" Path="WhatsUsingItMenu.dll" ThreadingModel="STA"/>
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type="*">
+              <desktop4:Verb Id="WhatsUsingIt" Clsid="7d0c6b1e-52a4-4f0b-9a3d-c1f2b7e84a65"/>
+            </desktop4:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="WhatsUsingIt" Clsid="7d0c6b1e-52a4-4f0b-9a3d-c1f2b7e84a65"/>
+            </desktop5:ItemType>
+            <desktop10:ItemType Type="Drive">
+              <desktop10:Verb Id="WhatsUsingIt" Clsid="7d0c6b1e-52a4-4f0b-9a3d-c1f2b7e84a65"/>
+            </desktop10:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>

@@ -1,0 +1,24 @@
+[package]
+name = "whats-using-it-mac"
+version = "0.6.1"
+edition = "2021"
+license = "MIT"
+description = "Shows in the Mac's menu bar what is using your camera, microphone, ports, files and drives."
+
+[workspace]
+
+[[bin]]
+name = "WhatsUsingIt"
+path = "src/main.rs"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dispatch2 = "0.3"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
+objc2-service-management = "0.3"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

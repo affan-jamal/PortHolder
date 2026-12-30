@@ -1,0 +1,18 @@
+# Changes
+
+## 0.6.1
+
+- Fixed: pressing **Check again** when nothing had changed emptied the list.
+- Scrolling, tabs and dialogs now move at your screen's own refresh rate, such as 165 Hz.
+- New icons everywhere, one accent colour, and a new app icon. The menu next to the clock has icons too, and is dark or light like the app.
+- In the settings, every choice and switch ends at the same edge.
+- Safer: Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
+
+## 0.6.0
+
+The first complete version. It was never published.
+
+- **Windows**: shows which program is using a file, folder, USB drive, camera, microphone, location, screen recording, sound or port, or keeps the PC awake, and lets you close it.
+- Can wait until a file or drive is free, then tell you, or delete, move, rename or eject it.
+- A small bar on the desktop or a panel next to the clock shows what is in use at a glance.
+- **Mac**: an early version for the menu bar. Please report what doesn't work.

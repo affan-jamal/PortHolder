@@ -1,0 +1,17 @@
+# Dependabot alerts watch the Cargo.lock files. This keeps the libraries and the pinned actions up to date.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories: [/rust, /mac]
+    schedule:
+      interval: monthly
+    groups:
+      cargo:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
