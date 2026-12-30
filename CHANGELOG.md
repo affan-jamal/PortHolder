@@ -5,6 +5,7 @@
 The first published version.
 
 - Fixed: with the details of a program folded out, the mouse wheel did nothing while the mouse was on their text.
+- Fixed: a program that had just ended could still count as running for a moment.
 - Safer: Windows' own libraries are only loaded from the system folder, so a fake one lying next to the app, in Downloads for example, can't run.
 
 ## 0.6.1

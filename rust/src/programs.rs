@@ -228,7 +228,9 @@ fn stem(exe: &str) -> &str {
 fn fill(program: &mut Program) {
     unsafe {
         let handle = Handle::process(PROCESS_QUERY_LIMITED_INFORMATION, program.pid);
-        if !handle.ok() {
+        // Windows can still list a program for a moment after it has ended.
+        let mut code = 0;
+        if !handle.ok() || GetExitCodeProcess(handle.0, &mut code) != 0 && code != STILL_ACTIVE as u32 {
             return;
         }
         let mut short = [0u16; 512];
@@ -253,7 +255,7 @@ fn fill(program: &mut Program) {
     }
 }
 
-fn look(pid: u32) -> Program {
+pub fn look(pid: u32) -> Program {
     let mut program = Program { pid, ..Default::default() };
     fill(&mut program);
     program.exe = file_name(program.path.as_deref().unwrap_or("")).to_string();

@@ -5,6 +5,8 @@ What changed in each update, why, and what is still open. Newest first. [CHANGEL
 ## 0.6.2, 30 December 2026: the wheel over the details
 
 - **The wheel now scrolls over folded-out details.** Each value there is a text box, so it can be selected and copied. A text box of several lines keeps the wheel for itself, even when it has nothing to scroll. `words_proc` hands it to the list. A test sends the wheel to such a box: on 0.6.1 the list stays where it is, now it moves as it does elsewhere.
+- **A program that has just ended no longer counts as running.** Windows can still list it for a moment and give its start time, which is what the app compares. GitHub's PC caught it in the first check; it never showed in 320 tries here. `fill` now asks whether the program has ended.
+- **The first run on GitHub:** the Mac edition was built and tried on real Macs (macOS 15 and 26) and passed. The camera test is skipped there, because that Windows is a server and has no such record.
 - **UI audit:** nothing changed in the look. Selecting and copying in the details goes through the same text box as before.
 
 ## Before the first push, 30 December 2026
